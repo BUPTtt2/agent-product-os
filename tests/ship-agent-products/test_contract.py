@@ -30,6 +30,7 @@ keys = re.findall(r"^([a-z_]+):", frontmatter, flags=re.MULTILINE)
 require(keys == ["name", "description"], f"unexpected frontmatter keys: {keys}")
 require("TODO" not in skill_text, "SKILL.md still contains TODO")
 require("$ship-agent-products" in openai_text, "default prompt must name the skill")
+require("allow_implicit_invocation: true" in openai_text, "skill must allow implicit invocation")
 description_length = len(re.search(r'short_description: "([^"]+)"', openai_text).group(1))
 require(25 <= description_length <= 64, f"short_description length is invalid: {description_length}")
 
@@ -68,4 +69,10 @@ require("Implementation Coverage" in skill_text, "SKILL.md must require implemen
 require("下一项交付动作" in output_text, "output contract must name the next delivery action")
 require("用户或外部责任动作" in output_text, "output contract must separate external responsibility")
 require(("文档" in routing_text or "documentation" in routing_text.casefold()) and "DOCUMENTED" in routing_text, "routing must prevent document-only stage skipping")
+for mode in ["QUICK", "FOCUSED", "LIFECYCLE", "AUDIT"]:
+    require(mode in skill_text, f"SKILL.md missing work mode {mode}")
+require("references/continuity-and-scope.md" in skill_text, "SKILL.md must link continuity and scope policy")
+require("当前 Route" in skill_text and "深入" in skill_text, "SKILL.md must support route-local depth")
+require("PROJECT_STATE.md" in skill_text and "AGENTS.md" in skill_text, "SKILL.md must define project continuity")
+require("scripts/init_agent_product_project.py" in skill_text, "SKILL.md must link project initializer")
 print(f"PASS: {len(cases)} routing cases and skill contract validated")

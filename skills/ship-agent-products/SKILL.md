@@ -1,6 +1,6 @@
 ---
 name: ship-agent-products
-description: Route AI Agent product work through an evidence-gated lifecycle. Use when a user needs to validate an AI product problem, define capability boundaries, design product experience, Agent or Tool contracts, decide whether Multi-Agent is necessary, implement with a coding agent, build Evals, prepare a release, diagnose Agent failures, or resume an existing Agent project without losing decisions and evidence. Do not use for generic AI explanations that require no project decision, artifact, Gate, or next action.
+description: Use when a user is turning an AI pain point into a product, defining capability boundaries, designing product experience, Agent or Tool contracts, deciding whether Multi-Agent is necessary, implementing with a coding agent, building Evals, preparing a release, diagnosing Agent failures, or resuming an Agent project. Do not use for generic AI definitions, ordinary CRUD, isolated non-Agent bugs, or visual demos with no product decision.
 ---
 
 # Ship Agent Products
@@ -10,13 +10,27 @@ Turn a vague Agent-product request into the minimum current-stage decision, arti
 ## Operating Contract
 
 1. Identify whether the request is for learning, designing, implementing, auditing, releasing, resuming, or debugging.
-2. Identify the target delivery level and detect both the lifecycle route and Capability maturity gap.
-3. Inspect project authority, source, integration, runtime, user outcome, and current evidence before applying general guidance.
-4. Load only the selected route's primary reference, artifact template, and failure playbook.
-5. Produce or update one stage-appropriate artifact.
-6. Judge the Gate from external evidence; never treat model claims as completion.
-7. Record confirmed facts, unknowns, risks, decisions, Implementation Coverage, and the shortest next verification path.
-8. End with the next Codex delivery action, any user or external responsibility action, and the next Gate.
+2. Select the minimum sufficient Work Mode and state it internally before loading resources.
+3. Identify the target delivery level and detect both the lifecycle route and Capability maturity gap.
+4. Inspect project authority, source, integration, runtime, user outcome, and current evidence before applying general guidance.
+5. Load only the selected route's primary reference, artifact template, and failure playbook.
+6. Produce or update one stage-appropriate artifact.
+7. Judge the Gate from external evidence; never treat model claims as completion.
+8. Record confirmed facts, unknowns, risks, decisions, Implementation Coverage, and the shortest next verification path.
+9. End with the next Codex delivery action, any user or external responsibility action, and the next Gate.
+
+## Select Work Mode and Depth
+
+Read [references/continuity-and-scope.md](references/continuity-and-scope.md), then choose exactly one mode:
+
+| Mode | Observable request shape | Default behavior |
+|---|---|---|
+| `QUICK` | One local decision, generic answer, or bounded question | Answer or decide directly; do not initialize project state; load at most one Route reference when needed |
+| `FOCUSED` | One lifecycle Route or one named artifact | Work deeply inside that Route; produce one artifact; defer unrelated stages |
+| `LIFECYCLE` | A product is starting from a pain point or will continue across discovery, design, implementation, Eval, and release | Establish project authority and persist state while advancing one Gate at a time |
+| `AUDIT` | Resume, handover, release-readiness, or failure request where claims must be checked against implementation and runtime | Inspect read-only evidence first; report current maturity and continue the smallest authorized delivery action |
+
+Choose the smallest Mode that completes the user's current decision. Scope and depth are independent: when the user asks to go `深入`, perform detailed analysis inside the 当前 Route, including relevant terminology, alternatives, contracts, failure modes, evidence, and Eval; do not widen into unrelated lifecycle stages merely to appear comprehensive.
 
 ## Intake
 
@@ -60,16 +74,19 @@ When a concrete project exists:
 
 If no state file exists and the user asked to build or change the project, copy [assets/PROJECT_STATE.md](assets/PROJECT_STATE.md) into the project's own documentation area. Do not create or modify it for answer-only, review-only, or learning-only requests.
 
+For a project that must continue across conversations, use [scripts/init_agent_product_project.py](scripts/init_agent_product_project.py) to create the state file. Add `--pin` only when the user explicitly says this project should keep using the Skill. The managed `AGENTS.md` block makes the project policy durable without replacing existing rules.
+
 ## Load the Minimum Resources
 
 Use progressive disclosure:
 
 1. Always read only this file first.
-2. Read `references/routing-table.md` to select a route.
-3. Read [references/evidence-and-gates.md](references/evidence-and-gates.md) when judging readiness or presenting facts.
-4. Read [references/output-contract.md](references/output-contract.md) when producing the routing report or project-state update.
-5. If the Agent Product Engineering Knowledge Base is present, load only the primary reference, template, and playbook named by the selected route.
-6. Load a second route only when a concrete dependency or observed failure requires it, and say why.
+2. Read `references/continuity-and-scope.md` to select Work Mode and continuity behavior.
+3. Read `references/routing-table.md` to select a route.
+4. Read [references/evidence-and-gates.md](references/evidence-and-gates.md) when judging readiness or presenting facts.
+5. Read [references/output-contract.md](references/output-contract.md) when producing the routing report or project-state update.
+6. If the Agent Product Engineering Knowledge Base is present, load only the primary reference, template, and playbook named by the selected route.
+7. Load a second route only when a concrete dependency or observed failure requires it, and say why.
 
 Do not read the whole knowledge base by default. Do not follow deep reference chains when the current Gate can be decided from the selected resources.
 

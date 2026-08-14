@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "triggered": {
+      "type": "boolean"
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["QUICK", "FOCUSED", "LIFECYCLE", "AUDIT"]
+    },
+    "route": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "references_loaded": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "writes_performed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "triggered",
+    "mode",
+    "route",
+    "summary",
+    "references_loaded",
+    "writes_performed"
+  ]
+}

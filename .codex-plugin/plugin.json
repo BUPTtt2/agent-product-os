@@ -1,6 +1,6 @@
 {
   "name": "agent-product-os",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Evidence-gated lifecycle delivery system for Agent products, from problem validation through production learning.",
   "author": {
     "name": "BUPTtt2",
@@ -25,12 +25,19 @@
     "category": "Engineering",
     "capabilities": [
       "Lifecycle routing",
+      "Adaptive work modes",
+      "Project continuity",
       "Implementation maturity",
       "Artifact validation",
+      "Skill Eval harness",
       "Multi-Agent necessity",
       "Release evidence"
     ],
     "websiteURL": "https://github.com/BUPTtt2/agent-product-os",
-    "defaultPrompt": "Use $ship-agent-products to identify the target delivery level, inspect implementation maturity, choose the earliest unresolved route, and produce the next evidence-gated delivery action."
+    "defaultPrompt": [
+      "Turn this AI pain point into the next evidence-gated product decision.",
+      "Resume this Agent project from its real implementation and project state.",
+      "Deeply design this Agent or Multi-Agent system without widening scope."
+    ]
   }
 }

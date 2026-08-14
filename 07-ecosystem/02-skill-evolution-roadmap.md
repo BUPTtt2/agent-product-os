@@ -57,7 +57,7 @@ Skill 不是长期 Memory，也不是把知识库全文注入上下文。它应�
 
 成功标准：相同任务由不同 Agent 执行时，关键产物和 Blocker 识别保持稳定。
 
-### Stage 3：Evidence-Aware Skill（进行中）
+### Stage 3：Evidence-Aware Skill（Beta 已完成）
 
 Skill 开始读取项目证据，而不只生成文档：
 
@@ -76,13 +76,13 @@ Skill 开始读取项目证据，而不只生成文档：
 - inference；
 - unknown。
 
-当前 v0.3 已增加 `Implementation Coverage` 和七级 Capability Maturity，防止完整设计文档被误判为真实实现；仍需在更多不同项目上做独立 Forward Eval。
+当前 v0.4 已增加 `Implementation Coverage`、七级 Capability Maturity、QUICK / FOCUSED / LIFECYCLE / AUDIT 四档工作模式、Project Pin 和两个差异项目 Forward Eval。Live Eval Harness 将模型行为与静态 Contract 分开验证。
 
 成功标准：新对话不会把旧测试或旧部署结论冒充当前事实。
 
-### Stage 4：Team Plugin（Plugin Alpha）
+### Stage 4：Team Plugin（Plugin Beta）
 
-仓库已具备 `.codex-plugin/plugin.json` 和可验证的单 Skill Plugin Alpha。达到多个项目验证后，再升级为 Team Plugin：
+仓库已具备 `.codex-plugin/plugin.json`、个人 Marketplace 安装链路和可验证的单 Skill Plugin Beta。进入公共目录和团队默认安装前仍需第三方反馈与发布审查：
 
 - 核心 Skill；
 - 专项 Skills；
@@ -102,7 +102,7 @@ Skill 开始读取项目证据，而不只生成文档：
 
 但这些 Skill 必须共享同一 Lifecycle、Contract Vocabulary 和 Project State，不能成为相互冲突的独立方法。
 
-Plugin Alpha 不包含 MCP、App、Hook、认证或外部写权限，也不宣称达到 v1.0。公开 marketplace 与专项 Skill 拆分要等 Trigger、Routing、Maturity 和 Safety Eval 稳定后进行。
+Plugin Beta 不包含 MCP、App、Hook、认证或外部写权限，也不宣称达到 v1.0。专项 Skill 拆分要等 Trigger、Routing、Maturity 和 Safety Eval 在外部项目中继续稳定后进行。
 
 ### Stage 5：Open-source Product
 

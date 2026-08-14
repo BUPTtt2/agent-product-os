@@ -1,5 +1,11 @@
 # Agent Product Routing Report
 
+## Work Mode
+
+- Mode：QUICK / FOCUSED / LIFECYCLE / AUDIT
+- 范围理由：
+- 深度要求：默认 / 深入
+
 ## 路由结论
 
 - 工作模式：学习 / 设计 / 实现 / 审计 / 发布 / 恢复 / 排障

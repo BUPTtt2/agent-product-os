@@ -1,4 +1,6 @@
 interface:
   display_name: "Ship Agent Products"
   short_description: "Route agent product work through evidence-gated stages"
-  default_prompt: "Use $ship-agent-products to identify the target delivery level, current lifecycle route, implementation maturity gaps, required artifact, next delivery action, and next gate."
+  default_prompt: "Use $ship-agent-products to choose the minimum work mode, identify the lifecycle route and implementation maturity gap, and deliver the next evidence-gated action."
+policy:
+  allow_implicit_invocation: true

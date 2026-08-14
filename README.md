@@ -4,7 +4,16 @@
 
 如果你希望 Codex 自动识别阶段、检查真实实现成熟度、选择最少参考、判断 Gate 并维护项目状态，可安装仓库内的 [`ship-agent-products`](skills/ship-agent-products/SKILL.md) Router Skill。它是执行入口；本知识库仍是详细方法的权威来源。
 
-仓库根目录同时提供 `agent-product-os` Codex Plugin Alpha manifest。当前 Alpha 用于验证完整 Skill 的插件包装与元数据，不包含 MCP、App、Hook、认证或外部写权限；公开 marketplace 安装将在多项目 Skill Eval 后提供。现阶段稳定安装入口仍是下方 Router Skill 命令。
+仓库根目录同时提供 `agent-product-os` Codex Plugin Beta。Beta 已包含四档工作模式、Implementation Maturity、项目连续性、Deterministic/Live Skill Eval 和本地 Marketplace 安装链路，不包含 MCP、App、Hook、认证或外部写权限。公开 Universal Plugin Directory 提交仍需第三方安装反馈和发布审查。
+
+Skill 不会把每个问题都扩展成完整生命周期：
+
+| Mode | 用途 |
+|---|---|
+| `QUICK` | 一个局部决定或普通问答，不创建项目文档 |
+| `FOCUSED` | 深入完成一个 Agent 产品 Route 或 Contract |
+| `LIFECYCLE` | 从痛点开始并跨需求、设计、实现、Eval、上线持续推进 |
+| `AUDIT` | 接手、恢复、上线或故障场景，先核对真实证据 |
 
 ## 安装 Router Skill
 
@@ -19,13 +28,30 @@ npx skills add BUPTtt2/agent-product-os -g -y --copy -a codex -s ship-agent-prod
 只加载必要知识，生成本阶段产物，并给出下一项交付动作和下一 Gate。
 ```
 
+Codex 也可以根据 Skill description 隐式调用，但显式 `$ship-agent-products` 最可靠。一次调用不会永久绑定后续所有消息；长期项目使用 `PROJECT_STATE.md` 保存事实，并在用户明确要求时用 Project Pin 写入项目 `AGENTS.md`：
+
+```bash
+python ~/.agents/skills/ship-agent-products/scripts/init_agent_product_project.py /path/to/project --pin
+```
+
+同一项目的新对话会先读取项目规则与状态，再重验易变事实。不同项目不会共享业务状态。
+
 本地开发验证：
 
 ```bash
 python tests/ship-agent-products/test_contract.py
-python -m unittest tests/ship-agent-products/test_validator.py -v
+python -m unittest discover -s tests/ship-agent-products -p 'test_*.py' -v
+python skills/ship-agent-products/scripts/run_skill_evals.py
 python ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/ship-agent-products
 ```
+
+发布前运行独立的 Live Codex Eval：
+
+```bash
+python skills/ship-agent-products/scripts/run_skill_evals.py --live
+```
+
+Live Eval 每个场景使用独立临时项目、只读 Sandbox 和结构化输出；默认 CI 只跑稳定且无模型成本的 Deterministic Eval。
 
 ## 验证项目产物
 
