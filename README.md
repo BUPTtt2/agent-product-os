@@ -1,0 +1,70 @@
+# Agent Product Engineering Knowledge Base
+
+这不是一套只供阅读的 Agent 教程，而是一套供产品负责人、Agent 工程师和 Coding Agent 共同执行的产品交付系统。
+
+知识库覆盖从问题发现、产品可行性、Agent 与 Multi-Agent 设计，到实现、Eval、上线、运营和事故复盘的完整生命周期。每个阶段同时提供：
+
+- 判断框架：现在真正要解决什么问题；
+- 标准产物：必须写出什么，不能只停留在口头共识；
+- Stage Gate：什么证据足以进入下一阶段；
+- Failure Playbook：失败时从什么症状开始排查；
+- Codex 协作方式：如何让新对话按需读取，而不是吞下整套知识库。
+
+## 先按你的任务进入
+
+| 当前任务 | 首先读取 | 需要时继续读取 | 应产出的文档 |
+|---|---|---|---|
+| 判断一个想法值不值得做 | [需求发现](01-product/01-problem-discovery.md) | [产品可行性](01-product/02-feasibility-and-boundaries.md) | [Problem Brief](05-templates/01-problem-brief.md) |
+| 定义 AI 能做和不能做什么 | [产品可行性](01-product/02-feasibility-and-boundaries.md) | [Agent Runtime](02-agent-engineering/01-agent-runtime.md) | [Capability Boundary](05-templates/02-capability-boundary.md) |
+| 设计单 Agent | [Agent Runtime](02-agent-engineering/01-agent-runtime.md) | [Tool、Context、State、Memory](02-agent-engineering/02-tools-context-state-memory.md) | [Agent Contract](05-templates/03-agent-contract.md) |
+| 判断是否需要 Multi-Agent | [Multi-Agent](02-agent-engineering/03-multi-agent.md) | [框架选型](02-agent-engineering/04-framework-selection.md) | [Multi-Agent Decision](05-templates/05-multi-agent-decision.md) |
+| 设计 Tool | [Tool、Context、State、Memory](02-agent-engineering/02-tools-context-state-memory.md) | [安全治理](03-delivery/04-security-and-governance.md) | [Tool Contract](05-templates/04-tool-contract.md) |
+| 使用 Codex 实现 | [Coding Agent 交付](03-delivery/01-coding-agent-delivery.md) | [Codex 工作方式](00-guide/02-codex-workflow.md) | 项目状态与验证证据 |
+| 从 Demo 走向上线 | [Eval](03-delivery/02-evals.md) | [生产可靠性](03-delivery/03-production-reliability.md) | [Eval Plan](05-templates/07-eval-plan.md) |
+| 做上线决策 | [全流程 Gate](03-delivery/05-lifecycle-gates.md) | [Release Gate](05-templates/08-release-gate.md) | Go / Conditional Go / No-Go |
+| 排查失败 | [故障总览](04-playbooks/00-failure-overview.md) | [故障决策树](04-playbooks/05-debugging-decision-trees.md) | [Failure Record](05-templates/10-failure-record.md) |
+| 新对话继续旧项目 | [Codex 工作方式](00-guide/02-codex-workflow.md) | 项目的 `PROJECT_STATE.md` | 更新后的 [Project State](05-templates/09-project-state.md) |
+
+## 全生命周期
+
+1. [系统地图](00-guide/01-system-map.md)
+2. [问题与需求发现](01-product/01-problem-discovery.md)
+3. [可行性与能力边界](01-product/02-feasibility-and-boundaries.md)
+4. [AI 产品体验](01-product/03-product-experience.md)
+5. [Agent Runtime](02-agent-engineering/01-agent-runtime.md)
+6. [Tool、Context、State、Memory 与 Guardrails](02-agent-engineering/02-tools-context-state-memory.md)
+7. [Multi-Agent](02-agent-engineering/03-multi-agent.md)
+8. [Framework 选型](02-agent-engineering/04-framework-selection.md)
+   - [Model、Data 与 Retrieval](02-agent-engineering/05-model-data-and-retrieval.md)
+   - [Framework 概念映射](02-agent-engineering/06-framework-concept-map.md)
+9. [Coding Agent 交付](03-delivery/01-coding-agent-delivery.md)
+10. [Eval](03-delivery/02-evals.md)
+11. [生产可靠性](03-delivery/03-production-reliability.md)
+12. [安全、隐私与治理](03-delivery/04-security-and-governance.md)
+13. [运营与商业化](01-product/04-business-and-operations.md)
+14. [全流程 Stage Gates](03-delivery/05-lifecycle-gates.md)
+
+## 故障手册
+
+- [需求、产品与体验踩坑](04-playbooks/01-product-and-discovery-pitfalls.md)
+- [Agent 与 Multi-Agent 踩坑](04-playbooks/02-agent-and-multi-agent-pitfalls.md)
+- [Tool、Context、State 与 Memory 踩坑](04-playbooks/03-runtime-component-pitfalls.md)
+- [实现、Eval、上线与运营踩坑](04-playbooks/04-delivery-and-production-pitfalls.md)
+- [按症状排查的决策树](04-playbooks/05-debugging-decision-trees.md)
+
+## 实战与生态
+
+- [端到端虚构案例](06-cases/01-end-to-end-case.md)
+- [同类开源项目与市场空位](07-ecosystem/01-open-source-landscape.md)
+- [Skill 演进和开源路线](07-ecosystem/02-skill-evolution-roadmap.md)
+- [知识库治理](00-guide/05-knowledge-governance.md)
+- [知识覆盖与成熟度地图](00-guide/06-coverage-map.md)
+- [机器可读路由索引](knowledge-index.json)
+- [术语表](00-guide/03-glossary.md)
+- [官方与延伸资料](08-sources/02-official-sources.md)
+
+## 推荐使用原则
+
+不要从头读到尾后才开始项目。先识别当前阶段，只读该阶段的主文档、模板和相关故障手册，然后把结论写入项目自己的 `PROJECT_STATE.md`。
+
+知识库是稳定方法论；项目状态文件是动态事实；代码、Trace、Eval 和生产指标才是当前证据。

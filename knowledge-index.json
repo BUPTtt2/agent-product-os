@@ -1,0 +1,70 @@
+{
+  "schema_version": "0.1",
+  "purpose": "Route a human or coding agent to the minimum knowledge, template, and failure playbook needed for the current lifecycle task.",
+  "routes": [
+    {
+      "intent": "validate-problem",
+      "triggers": ["需求", "痛点", "用户", "值不值得做", "AI产品想法"],
+      "references": ["01-product/01-problem-discovery.md", "01-product/02-feasibility-and-boundaries.md"],
+      "template": "05-templates/01-problem-brief.md",
+      "playbook": "04-playbooks/01-product-and-discovery-pitfalls.md",
+      "gate": "Problem-Solution Fit"
+    },
+    {
+      "intent": "define-capability",
+      "triggers": ["能力边界", "数据覆盖", "模型能力", "能做什么", "不能做什么"],
+      "references": ["01-product/02-feasibility-and-boundaries.md", "02-agent-engineering/05-model-data-and-retrieval.md"],
+      "template": "05-templates/02-capability-boundary.md",
+      "playbook": "04-playbooks/01-product-and-discovery-pitfalls.md",
+      "gate": "Capability Feasibility"
+    },
+    {
+      "intent": "design-agent",
+      "triggers": ["Agent设计", "Agent Loop", "Tool", "State", "Memory", "Guardrail"],
+      "references": ["02-agent-engineering/01-agent-runtime.md", "02-agent-engineering/02-tools-context-state-memory.md"],
+      "template": "05-templates/03-agent-contract.md",
+      "playbook": "04-playbooks/03-runtime-component-pitfalls.md",
+      "gate": "Agent Architecture"
+    },
+    {
+      "intent": "design-multi-agent",
+      "triggers": ["Multi-Agent", "多Agent", "协作", "Handoff", "Router", "Supervisor"],
+      "references": ["02-agent-engineering/03-multi-agent.md", "02-agent-engineering/04-framework-selection.md", "02-agent-engineering/06-framework-concept-map.md"],
+      "template": "05-templates/05-multi-agent-decision.md",
+      "playbook": "04-playbooks/02-agent-and-multi-agent-pitfalls.md",
+      "gate": "Multi-Agent Necessity"
+    },
+    {
+      "intent": "implement-with-coding-agent",
+      "triggers": ["Codex实现", "coding agent", "开发", "重构", "交付"],
+      "references": ["00-guide/02-codex-workflow.md", "03-delivery/01-coding-agent-delivery.md"],
+      "template": "05-templates/09-project-state.md",
+      "playbook": "04-playbooks/04-delivery-and-production-pitfalls.md",
+      "gate": "Implementation"
+    },
+    {
+      "intent": "evaluate-agent",
+      "triggers": ["Eval", "评测", "效果", "基准", "回归"],
+      "references": ["03-delivery/02-evals.md"],
+      "template": "05-templates/07-eval-plan.md",
+      "playbook": "04-playbooks/04-delivery-and-production-pitfalls.md",
+      "gate": "Release Candidate"
+    },
+    {
+      "intent": "release-operate",
+      "triggers": ["上线", "生产", "灰度", "回滚", "SLO", "运营"],
+      "references": ["03-delivery/03-production-reliability.md", "03-delivery/04-security-and-governance.md", "01-product/04-business-and-operations.md"],
+      "template": "05-templates/08-release-gate.md",
+      "playbook": "04-playbooks/04-delivery-and-production-pitfalls.md",
+      "gate": "Production Learning"
+    },
+    {
+      "intent": "debug-failure",
+      "triggers": ["失败", "循环", "选错Tool", "分错Agent", "成本升高", "线上回归"],
+      "references": ["04-playbooks/05-debugging-decision-trees.md"],
+      "template": "05-templates/10-failure-record.md",
+      "playbook": "04-playbooks/00-failure-overview.md",
+      "gate": "Root Cause and Regression"
+    }
+  ]
+}
