@@ -82,6 +82,16 @@ Every artifact must contain:
 
 Use [assets/ROUTING_REPORT.md](assets/ROUTING_REPORT.md) when the user needs orientation before a full artifact.
 
+## Validate the Artifact
+
+After creating or updating a recognized lifecycle artifact, run the deterministic [Operational Validator](scripts/validate_agent_product.py):
+
+```bash
+python scripts/validate_agent_product.py <project-or-artifact-path>
+```
+
+Use `--format json` when another Tool or CI job will consume the result. Fix structural Errors before calling the artifact complete; either fix Warnings or record their owner and smallest verification action in `PROJECT_STATE.md`. A successful Validator run proves only that explicit structure and local Contract relationships satisfy the checks; it does not imply Gate `PASS`, business correctness, current runtime behavior, or release readiness.
+
 ## Judge Evidence and Gate
 
 Read `references/evidence-and-gates.md`. Label material claims as `Current Fact`, `Historical Evidence`, `Inference`, or `Unknown`.

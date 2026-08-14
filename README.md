@@ -21,8 +21,20 @@ npx skills add BUPTtt2/agent-product-os -g -y --copy -a codex -s ship-agent-prod
 
 ```bash
 python tests/ship-agent-products/test_contract.py
+python -m unittest tests/ship-agent-products/test_validator.py -v
 python ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/ship-agent-products
 ```
+
+## 验证项目产物
+
+安装后的 Skill 内置零依赖 Validator，可检查 `PROJECT_STATE.md`、Agent / Tool / Multi-Agent / Handoff Contract、Eval Plan 和 Release Gate：
+
+```bash
+python ~/.agents/skills/ship-agent-products/scripts/validate_agent_product.py /path/to/project
+python ~/.agents/skills/ship-agent-products/scripts/validate_agent_product.py /path/to/project --format json
+```
+
+退出码 `0` 表示没有结构性 Error，`1` 表示存在 Error，`2` 表示调用或读取错误。加 `--strict` 后 Warning 也返回 `1`。Validator 通过不等于业务正确或 Gate `PASS`。
 
 知识库覆盖从问题发现、产品可行性、Agent 与 Multi-Agent 设计，到实现、Eval、上线、运营和事故复盘的完整生命周期。每个阶段同时提供：
 

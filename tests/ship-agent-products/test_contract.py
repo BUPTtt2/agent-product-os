@@ -19,6 +19,7 @@ output_text = (SKILL / "references" / "output-contract.md").read_text(encoding="
 state_text = (SKILL / "assets" / "PROJECT_STATE.md").read_text(encoding="utf-8")
 report_text = (SKILL / "assets" / "ROUTING_REPORT.md").read_text(encoding="utf-8")
 openai_text = (SKILL / "agents" / "openai.yaml").read_text(encoding="utf-8")
+validator_path = SKILL / "scripts" / "validate_agent_product.py"
 cases = json.loads((Path(__file__).parent / "cases.json").read_text(encoding="utf-8"))
 knowledge_index = json.loads((ROOT / "knowledge-index.json").read_text(encoding="utf-8"))
 indexed_routes = {route["intent"] for route in knowledge_index["routes"]}
@@ -51,4 +52,7 @@ for field in ["路由结论", "证据缺口", "Gate 判断", "本轮产物", "�
 
 require("Multi-Agent" in skill_text and "单 Agent" in skill_text, "missing multi-agent necessity guard")
 require("真实数据" in skill_text and "不可逆" in skill_text, "missing safety boundary")
+require(validator_path.exists(), "operational validator script is missing")
+require("scripts/validate_agent_product.py" in skill_text, "SKILL.md does not link the validator")
+require("does not imply Gate `PASS`" in skill_text, "SKILL.md must separate structural validity from Gate PASS")
 print(f"PASS: {len(cases)} routing cases and skill contract validated")
