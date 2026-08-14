@@ -19,9 +19,11 @@ output_text = (SKILL / "references" / "output-contract.md").read_text(encoding="
 state_text = (SKILL / "assets" / "PROJECT_STATE.md").read_text(encoding="utf-8")
 report_text = (SKILL / "assets" / "ROUTING_REPORT.md").read_text(encoding="utf-8")
 openai_text = (SKILL / "agents" / "openai.yaml").read_text(encoding="utf-8")
+validator_path = SKILL / "scripts" / "validate_agent_product.py"
 cases = json.loads((Path(__file__).parent / "cases.json").read_text(encoding="utf-8"))
 knowledge_index = json.loads((ROOT / "knowledge-index.json").read_text(encoding="utf-8"))
 indexed_routes = {route["intent"] for route in knowledge_index["routes"]}
+maturity_levels = {"ABSENT", "DOCUMENTED", "IMPLEMENTED", "INTEGRATED", "RUNTIME_VERIFIED", "USER_VERIFIED", "PRODUCTION_PROVEN"}
 
 frontmatter = skill_text.split("---", 2)[1]
 keys = re.findall(r"^([a-z_]+):", frontmatter, flags=re.MULTILINE)
@@ -39,16 +41,31 @@ for case in cases:
     require(case["route"] in indexed_routes, f"knowledge-index missing route {case['route']}")
     require(case["gate"] in routing_text or case["gate"] in evidence_text, f"missing gate {case['gate']}")
     require(case["artifact"] in routing_text or case["artifact"] in output_text, f"missing artifact {case['artifact']}")
+    require(case["target_maturity"] in maturity_levels, f"invalid target maturity for {case['id']}")
+    require(case["observed_maturity"] in maturity_levels, f"invalid observed maturity for {case['id']}")
+    require(bool(case["expected_route_reason"].strip()), f"missing route reason for {case['id']}")
+
+design_only = next(case for case in cases if case["id"] == "design-only")
+require(design_only["route"] == "implement-with-coding-agent", "design-only usable product must route to implementation")
 
 for label in ["Current Fact", "Historical Evidence", "Inference", "Unknown"]:
     require(label in evidence_text, f"missing evidence label {label}")
 
-for field in ["当前生命周期阶段", "当前 Gate", "已证实事实", "未验证假设", "下一条最短验证路径", "新对话启动提示"]:
+for field in ["目标交付级别", "当前生命周期阶段", "当前 Gate", "已证实事实", "未验证假设", "Implementation Coverage", "下一条最短验证路径", "新对话启动提示"]:
     require(field in state_text, f"PROJECT_STATE missing field {field}")
 
-for field in ["路由结论", "证据缺口", "Gate 判断", "本轮产物", "下一步"]:
+for field in ["路由结论", "证据缺口", "Gate 判断", "本轮产物", "最短复核方式", "下一项交付动作", "用户或外部责任动作", "下一 Gate"]:
     require(field in report_text, f"ROUTING_REPORT missing field {field}")
 
 require("Multi-Agent" in skill_text and "单 Agent" in skill_text, "missing multi-agent necessity guard")
 require("真实数据" in skill_text and "不可逆" in skill_text, "missing safety boundary")
+require(validator_path.exists(), "operational validator script is missing")
+require("scripts/validate_agent_product.py" in skill_text, "SKILL.md does not link the validator")
+require("does not imply Gate `PASS`" in skill_text, "SKILL.md must separate structural validity from Gate PASS")
+for maturity in ["ABSENT", "DOCUMENTED", "IMPLEMENTED", "INTEGRATED", "RUNTIME_VERIFIED", "USER_VERIFIED", "PRODUCTION_PROVEN"]:
+    require(maturity in evidence_text, f"missing maturity level {maturity}")
+require("Implementation Coverage" in skill_text, "SKILL.md must require implementation coverage")
+require("下一项交付动作" in output_text, "output contract must name the next delivery action")
+require("用户或外部责任动作" in output_text, "output contract must separate external responsibility")
+require(("文档" in routing_text or "documentation" in routing_text.casefold()) and "DOCUMENTED" in routing_text, "routing must prevent document-only stage skipping")
 print(f"PASS: {len(cases)} routing cases and skill contract validated")

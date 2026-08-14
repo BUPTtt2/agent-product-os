@@ -8,6 +8,7 @@ Run:
 
 ```bash
 python tests/ship-agent-products/test_contract.py
+python -m unittest tests/ship-agent-products/test_validator.py -v
 python ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/ship-agent-products
 ```
 

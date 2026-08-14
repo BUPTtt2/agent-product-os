@@ -9,6 +9,24 @@
 
 Never silently promote Historical Evidence, Inference, or Unknown into Current Fact.
 
+## Capability Maturity
+
+Use maturity to answer whether a designed capability exists at the level required by the current target.
+
+| Maturity | Meaning | Minimum evidence |
+|---|---|---|
+| `ABSENT` | No accepted design or implementation is established | Explicit gap or search result |
+| `DOCUMENTED` | Requirement, design, or Contract exists | Authority link |
+| `IMPLEMENTED` | Corresponding source exists | Code path or commit |
+| `INTEGRATED` | Real upstream, downstream, Tool, or business path is connected | Integration, API, or real-data evidence |
+| `RUNTIME_VERIFIED` | The current version executed through the required path | Current Trace, API, browser, E2E, or Eval evidence with check time |
+| `USER_VERIFIED` | The target user or authorized grader completed and judged the outcome | User acceptance or grader result |
+| `PRODUCTION_PROVEN` | Production outcomes remain observable over time | Production outcome, SLO, operation, and learning evidence |
+
+Evidence is monotonic: a higher maturity requires evidence for its lower levels too. A document cannot prove `IMPLEMENTED`; source alone cannot prove `INTEGRATED`; an HTTP 200, build, unit test, or attractive Demo cannot prove `USER_VERIFIED`; a release plan cannot prove `PRODUCTION_PROVEN`.
+
+Record `PARTIAL` when the next maturity gap can be closed within current authority. Record `BLOCKED` when the next gap requires missing authority, permission, dependency, or critical proof. Both states require a concrete next delivery action; `BLOCKED` also requires the external owner and prohibited later action.
+
 ## Evidence Strength
 
 Prefer evidence nearest to the user-visible outcome:
