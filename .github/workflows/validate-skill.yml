@@ -1,0 +1,33 @@
+name: Validate Router Skill
+
+on:
+  pull_request:
+    paths:
+      - "skills/**"
+      - "tests/ship-agent-products/**"
+      - "knowledge-index.json"
+      - ".github/workflows/validate-skill.yml"
+  push:
+    branches: [main]
+    paths:
+      - "skills/**"
+      - "tests/ship-agent-products/**"
+      - "knowledge-index.json"
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Validate routing and resources
+        run: python tests/ship-agent-products/test_contract.py
+      - name: Validate operational rules
+        run: python -m unittest tests/ship-agent-products/test_validator.py -v
+      - name: Validate routing index JSON
+        run: python -m json.tool knowledge-index.json >/dev/null

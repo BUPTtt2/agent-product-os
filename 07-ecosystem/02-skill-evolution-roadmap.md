@@ -11,9 +11,7 @@ Skill 不是长期 Memory，也不是把知识库全文注入上下文。它应�
 
 ## 2. 演进阶段
 
-### Stage 0：Knowledge Base
-
-当前阶段。
+### Stage 0：Knowledge Base（已完成）
 
 组成：
 
@@ -26,7 +24,7 @@ Skill 不是长期 Memory，也不是把知识库全文注入上下文。它应�
 
 成功标准：人和 Codex 都能在不读全文的情况下找到当前问题的处理方式。
 
-### Stage 1：Personal Router Skill
+### Stage 1：Personal Router Skill（已完成）
 
 创建一个薄 Skill，例如 `ship-agent-products`。
 
@@ -44,7 +42,7 @@ Skill 不是长期 Memory，也不是把知识库全文注入上下文。它应�
 
 成功标准：在五种不同请求中只加载必要模块，并生成不同的正确产物。
 
-### Stage 2：Operational Skill
+### Stage 2：Operational Skill（已完成）
 
 加入确定性脚本：
 
@@ -59,7 +57,7 @@ Skill 不是长期 Memory，也不是把知识库全文注入上下文。它应�
 
 成功标准：相同任务由不同 Agent 执行时，关键产物和 Blocker 识别保持稳定。
 
-### Stage 3：Evidence-Aware Skill
+### Stage 3：Evidence-Aware Skill（进行中）
 
 Skill 开始读取项目证据，而不只生成文档：
 
@@ -78,11 +76,13 @@ Skill 开始读取项目证据，而不只生成文档：
 - inference；
 - unknown。
 
+当前 v0.3 已增加 `Implementation Coverage` 和七级 Capability Maturity，防止完整设计文档被误判为真实实现；仍需在更多不同项目上做独立 Forward Eval。
+
 成功标准：新对话不会把旧测试或旧部署结论冒充当前事实。
 
-### Stage 4：Team Plugin
+### Stage 4：Team Plugin（Plugin Alpha）
 
-当核心 Skill 在多个项目验证后，包装为 Plugin：
+仓库已具备 `.codex-plugin/plugin.json` 和可验证的单 Skill Plugin Alpha。达到多个项目验证后，再升级为 Team Plugin：
 
 - 核心 Skill；
 - 专项 Skills；
@@ -101,6 +101,8 @@ Skill 开始读取项目证据，而不只生成文档：
 - `release-agent-products`
 
 但这些 Skill 必须共享同一 Lifecycle、Contract Vocabulary 和 Project State，不能成为相互冲突的独立方法。
+
+Plugin Alpha 不包含 MCP、App、Hook、认证或外部写权限，也不宣称达到 v1.0。公开 marketplace 与专项 Skill 拆分要等 Trigger、Routing、Maturity 和 Safety Eval 稳定后进行。
 
 ### Stage 5：Open-source Product
 

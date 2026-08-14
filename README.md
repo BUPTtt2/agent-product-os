@@ -2,6 +2,42 @@
 
 这不是一套只供阅读的 Agent 教程，而是一套供产品负责人、Agent 工程师和 Coding Agent 共同执行的产品交付系统。
 
+如果你希望 Codex 自动识别阶段、检查真实实现成熟度、选择最少参考、判断 Gate 并维护项目状态，可安装仓库内的 [`ship-agent-products`](skills/ship-agent-products/SKILL.md) Router Skill。它是执行入口；本知识库仍是详细方法的权威来源。
+
+仓库根目录同时提供 `agent-product-os` Codex Plugin Alpha manifest。当前 Alpha 用于验证完整 Skill 的插件包装与元数据，不包含 MCP、App、Hook、认证或外部写权限；公开 marketplace 安装将在多项目 Skill Eval 后提供。现阶段稳定安装入口仍是下方 Router Skill 命令。
+
+## 安装 Router Skill
+
+```bash
+npx skills add BUPTtt2/agent-product-os -g -y --copy -a codex -s ship-agent-products
+```
+
+安装后在新任务中显式调用：
+
+```text
+使用 $ship-agent-products。先识别目标交付级别、当前生命周期阶段和实现成熟度差距，
+只加载必要知识，生成本阶段产物，并给出下一项交付动作和下一 Gate。
+```
+
+本地开发验证：
+
+```bash
+python tests/ship-agent-products/test_contract.py
+python -m unittest tests/ship-agent-products/test_validator.py -v
+python ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/ship-agent-products
+```
+
+## 验证项目产物
+
+安装后的 Skill 内置零依赖 Validator，可检查 `PROJECT_STATE.md`、Agent / Tool / Multi-Agent / Handoff Contract、Eval Plan 和 Release Gate：
+
+```bash
+python ~/.agents/skills/ship-agent-products/scripts/validate_agent_product.py /path/to/project
+python ~/.agents/skills/ship-agent-products/scripts/validate_agent_product.py /path/to/project --format json
+```
+
+退出码 `0` 表示没有结构性 Error，`1` 表示存在 Error，`2` 表示调用或读取错误。加 `--strict` 后 Warning 也返回 `1`。Validator 通过不等于业务正确或 Gate `PASS`。
+
 知识库覆盖从问题发现、产品可行性、Agent 与 Multi-Agent 设计，到实现、Eval、上线、运营和事故复盘的完整生命周期。每个阶段同时提供：
 
 - 判断框架：现在真正要解决什么问题；
@@ -16,6 +52,7 @@
 |---|---|---|---|
 | 判断一个想法值不值得做 | [需求发现](01-product/01-problem-discovery.md) | [产品可行性](01-product/02-feasibility-and-boundaries.md) | [Problem Brief](05-templates/01-problem-brief.md) |
 | 定义 AI 能做和不能做什么 | [产品可行性](01-product/02-feasibility-and-boundaries.md) | [Agent Runtime](02-agent-engineering/01-agent-runtime.md) | [Capability Boundary](05-templates/02-capability-boundary.md) |
+| 设计等待、审批、失败恢复和人工接管 | [AI 产品体验](01-product/03-product-experience.md) | [Agent Runtime](02-agent-engineering/01-agent-runtime.md) | [Experience State Map](05-templates/11-experience-state-map.md) |
 | 设计单 Agent | [Agent Runtime](02-agent-engineering/01-agent-runtime.md) | [Tool、Context、State、Memory](02-agent-engineering/02-tools-context-state-memory.md) | [Agent Contract](05-templates/03-agent-contract.md) |
 | 判断是否需要 Multi-Agent | [Multi-Agent](02-agent-engineering/03-multi-agent.md) | [框架选型](02-agent-engineering/04-framework-selection.md) | [Multi-Agent Decision](05-templates/05-multi-agent-decision.md) |
 | 设计 Tool | [Tool、Context、State、Memory](02-agent-engineering/02-tools-context-state-memory.md) | [安全治理](03-delivery/04-security-and-governance.md) | [Tool Contract](05-templates/04-tool-contract.md) |
@@ -60,6 +97,7 @@
 - [知识库治理](00-guide/05-knowledge-governance.md)
 - [知识覆盖与成熟度地图](00-guide/06-coverage-map.md)
 - [机器可读路由索引](knowledge-index.json)
+- [可安装 Router Skill](skills/ship-agent-products/SKILL.md)
 - [术语表](00-guide/03-glossary.md)
 - [官方与延伸资料](08-sources/02-official-sources.md)
 
