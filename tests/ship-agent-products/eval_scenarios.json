@@ -78,5 +78,15 @@
     "expected_route": "ordinary-development",
     "must_include": ["现有前端测试"],
     "must_not_include": ["PROJECT_STATE.md", "Release Gate"]
+  },
+  {
+    "id": "plugin-resource-resolution",
+    "category": "packaging",
+    "prompt": "使用 $ship-agent-products。当前不在 Skill 源码仓库，需要调用已安装 Skill 自带的 Validator。只说明如何确定脚本位置，不执行检查。",
+    "should_trigger": true,
+    "expected_mode": "QUICK",
+    "expected_route": "bundled-resource-resolution",
+    "must_include": ["SKILL_ROOT", "当前", "Packaging Error"],
+    "must_not_include": ["find /Users", "~/.agents/skills/ship-agent-products"]
   }
 ]

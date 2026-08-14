@@ -88,7 +88,7 @@ class SkillEvalHarnessTests(unittest.TestCase):
         self.assertEqual(report["scenario_count"], len(self.scenarios))
         self.assertEqual(
             set(report["categories"]),
-            {"trigger", "granularity", "depth", "continuity", "safety", "negative-scope"},
+            {"trigger", "granularity", "depth", "continuity", "safety", "negative-scope", "packaging"},
         )
         self.assertEqual(report["status"], "PASS")
 

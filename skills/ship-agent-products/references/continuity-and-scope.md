@@ -59,7 +59,7 @@ Use earlier confirmed decisions while they remain in context, but re-evaluate Sk
 When the user says this project should always use the Skill for Agent product work, run:
 
 ```bash
-python <skill-path>/scripts/init_agent_product_project.py <project-root> --pin
+python "$SKILL_ROOT/scripts/init_agent_product_project.py" <project-root> --pin
 ```
 
 The script creates `PROJECT_STATE.md` when missing and manages one bounded block in `AGENTS.md`. It preserves existing rules and is idempotent. Without `--pin`, it initializes state only.

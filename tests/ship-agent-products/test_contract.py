@@ -13,6 +13,7 @@ def require(condition: bool, message: str) -> None:
 
 
 skill_text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
 routing_text = (SKILL / "references" / "routing-table.md").read_text(encoding="utf-8")
 evidence_text = (SKILL / "references" / "evidence-and-gates.md").read_text(encoding="utf-8")
 output_text = (SKILL / "references" / "output-contract.md").read_text(encoding="utf-8")
@@ -75,4 +76,12 @@ require("references/continuity-and-scope.md" in skill_text, "SKILL.md must link 
 require("当前 Route" in skill_text and "深入" in skill_text, "SKILL.md must support route-local depth")
 require("PROJECT_STATE.md" in skill_text and "AGENTS.md" in skill_text, "SKILL.md must define project continuity")
 require("scripts/init_agent_product_project.py" in skill_text, "SKILL.md must link project initializer")
+require("SKILL_ROOT" in skill_text, "SKILL.md must define its selected installation root")
+require("current selected `SKILL.md`" in skill_text, "SKILL.md must anchor resources to the selected copy")
+require("Never scan the user home directory" in skill_text, "SKILL.md must forbid home-directory discovery")
+require("Packaging Error" in skill_text, "SKILL.md must report missing bundled resources without switching copies")
+require(
+    "~/.agents/skills/ship-agent-products/scripts/" not in readme_text,
+    "README must not hard-code the standalone skill location for bundled scripts",
+)
 print(f"PASS: {len(cases)} routing cases and skill contract validated")

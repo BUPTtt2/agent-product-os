@@ -30,8 +30,16 @@ npx skills add BUPTtt2/agent-product-os -g -y --copy -a codex -s ship-agent-prod
 
 Codex 也可以根据 Skill description 隐式调用，但显式 `$ship-agent-products` 最可靠。一次调用不会永久绑定后续所有消息；长期项目使用 `PROJECT_STATE.md` 保存事实，并在用户明确要求时用 Project Pin 写入项目 `AGENTS.md`：
 
+让 Codex 使用当前已选中的 Skill 副本执行初始化，避免假设 standalone 或 Plugin 的安装目录：
+
+```text
+使用 $ship-agent-products，为 /path/to/project 初始化 PROJECT_STATE.md，并在确认现有规则后启用 Project Pin。
+```
+
+从本仓库源码直接执行时，可使用稳定的仓库相对路径：
+
 ```bash
-python ~/.agents/skills/ship-agent-products/scripts/init_agent_product_project.py /path/to/project --pin
+python skills/ship-agent-products/scripts/init_agent_product_project.py /path/to/project --pin
 ```
 
 同一项目的新对话会先读取项目规则与状态，再重验易变事实。不同项目不会共享业务状态。
@@ -58,9 +66,11 @@ Live Eval 每个场景使用独立临时项目、只读 Sandbox 和结构化输�
 安装后的 Skill 内置零依赖 Validator，可检查 `PROJECT_STATE.md`、Agent / Tool / Multi-Agent / Handoff Contract、Eval Plan 和 Release Gate：
 
 ```bash
-python ~/.agents/skills/ship-agent-products/scripts/validate_agent_product.py /path/to/project
-python ~/.agents/skills/ship-agent-products/scripts/validate_agent_product.py /path/to/project --format json
+python skills/ship-agent-products/scripts/validate_agent_product.py /path/to/project
+python skills/ship-agent-products/scripts/validate_agent_product.py /path/to/project --format json
 ```
+
+在任意项目中使用已安装的 standalone Skill 或 Plugin 时，要求 Codex 从当前所选 `SKILL.md` 的目录解析 Validator，不要搜索用户目录或切换到另一个同名副本。
 
 退出码 `0` 表示没有结构性 Error，`1` 表示存在 Error，`2` 表示调用或读取错误。加 `--strict` 后 Warning 也返回 `1`。Validator 通过不等于业务正确或 Gate `PASS`。
 

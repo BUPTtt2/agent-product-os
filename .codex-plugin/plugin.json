@@ -1,6 +1,6 @@
 {
   "name": "agent-product-os",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Evidence-gated lifecycle delivery system for Agent products, from problem validation through production learning.",
   "author": {
     "name": "BUPTtt2",

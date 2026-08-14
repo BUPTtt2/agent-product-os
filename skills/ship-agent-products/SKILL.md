@@ -19,6 +19,14 @@ Turn a vague Agent-product request into the minimum current-stage decision, arti
 8. Record confirmed facts, unknowns, risks, decisions, Implementation Coverage, and the shortest next verification path.
 9. End with the next Codex delivery action, any user or external responsibility action, and the next Gate.
 
+## Resolve Bundled Resources
+
+Set `SKILL_ROOT` to the directory containing the current selected `SKILL.md`. Resolve every bundled `references/`, `assets/`, and `scripts/` path from that exact root, regardless of whether the Skill came from a repository, a standalone install, or a Plugin cache.
+
+Never scan the user home directory, global Skill directories, Plugin caches, or source repositories to rediscover this Skill. Never switch to another copy with the same name. If a required bundled file is absent from `SKILL_ROOT`, report a `Packaging Error` with the missing relative path. Do not substitute a file from another installation.
+
+When context compaction requires the Skill to be read again, reopen the same selected path and restore `SKILL_ROOT`; do not repeat installation discovery. In command examples below, replace `$SKILL_ROOT` with that resolved directory before execution.
+
 ## Select Work Mode and Depth
 
 Read [references/continuity-and-scope.md](references/continuity-and-scope.md), then choose exactly one mode:
@@ -113,7 +121,7 @@ Use [assets/ROUTING_REPORT.md](assets/ROUTING_REPORT.md) when the user needs ori
 After creating or updating a recognized lifecycle artifact, run the deterministic [Operational Validator](scripts/validate_agent_product.py):
 
 ```bash
-python scripts/validate_agent_product.py <project-or-artifact-path>
+python "$SKILL_ROOT/scripts/validate_agent_product.py" <project-or-artifact-path>
 ```
 
 Use `--format json` when another Tool or CI job will consume the result. Fix structural Errors before calling the artifact complete; either fix Warnings or record their owner and smallest verification action in `PROJECT_STATE.md`. A successful Validator run proves only that explicit structure and local Contract relationships satisfy the checks; it does not imply Gate `PASS`, business correctness, current runtime behavior, or release readiness.
