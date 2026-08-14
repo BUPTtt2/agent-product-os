@@ -41,5 +41,5 @@
 
 - [x] 运行全部单元测试、Contract Eval、Validator、Skill 和 Plugin 校验。
 - [x] 检查工作树、安装副本和 Marketplace 插件内容。
-- [ ] 提交并推送 `agent/ship-agent-products-v0-4`。
-- [ ] 创建以 `agent/ship-agent-products-v0-2` 为 base 的 Draft PR 并等待 CI。
+- [x] 提交并推送 `agent/ship-agent-products-v0-4`。
+- [x] 创建以 `agent/ship-agent-products-v0-2` 为 base 的 Draft PR 并等待 CI。
