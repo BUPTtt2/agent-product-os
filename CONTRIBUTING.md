@@ -1,5 +1,18 @@
 # Contributing
 
+## Router Skill changes
+
+Changes to `ship-agent-products` must keep `SKILL.md` concise, link every conditional reference directly, and add or update a routing fixture when behavior changes.
+
+Run:
+
+```bash
+python tests/ship-agent-products/test_contract.py
+python ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/ship-agent-products
+```
+
+Do not merge a new route without a distinct decision, Gate, artifact, and failure owner.
+
 感谢你帮助完善 Agent Product OS。
 
 本项目优先接受能提升真实 Agent 产品交付质量的贡献：

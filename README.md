@@ -2,6 +2,28 @@
 
 这不是一套只供阅读的 Agent 教程，而是一套供产品负责人、Agent 工程师和 Coding Agent 共同执行的产品交付系统。
 
+如果你希望 Codex 自动识别阶段、选择最少参考、检查 Gate 并维护项目状态，可安装仓库内的 [`ship-agent-products`](skills/ship-agent-products/SKILL.md) Router Skill。它是执行入口；本知识库仍是详细方法的权威来源。
+
+## 安装 Router Skill
+
+```bash
+npx skills add BUPTtt2/agent-product-os -g -y --copy -a codex -s ship-agent-products
+```
+
+安装后在新任务中显式调用：
+
+```text
+使用 $ship-agent-products。先识别当前生命周期阶段、证据缺口和 Gate，
+只加载必要知识，生成本阶段产物，并给出下一条最短验证路径。
+```
+
+本地开发验证：
+
+```bash
+python tests/ship-agent-products/test_contract.py
+python ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/ship-agent-products
+```
+
 知识库覆盖从问题发现、产品可行性、Agent 与 Multi-Agent 设计，到实现、Eval、上线、运营和事故复盘的完整生命周期。每个阶段同时提供：
 
 - 判断框架：现在真正要解决什么问题；
@@ -16,6 +38,7 @@
 |---|---|---|---|
 | 判断一个想法值不值得做 | [需求发现](01-product/01-problem-discovery.md) | [产品可行性](01-product/02-feasibility-and-boundaries.md) | [Problem Brief](05-templates/01-problem-brief.md) |
 | 定义 AI 能做和不能做什么 | [产品可行性](01-product/02-feasibility-and-boundaries.md) | [Agent Runtime](02-agent-engineering/01-agent-runtime.md) | [Capability Boundary](05-templates/02-capability-boundary.md) |
+| 设计等待、审批、失败恢复和人工接管 | [AI 产品体验](01-product/03-product-experience.md) | [Agent Runtime](02-agent-engineering/01-agent-runtime.md) | [Experience State Map](05-templates/11-experience-state-map.md) |
 | 设计单 Agent | [Agent Runtime](02-agent-engineering/01-agent-runtime.md) | [Tool、Context、State、Memory](02-agent-engineering/02-tools-context-state-memory.md) | [Agent Contract](05-templates/03-agent-contract.md) |
 | 判断是否需要 Multi-Agent | [Multi-Agent](02-agent-engineering/03-multi-agent.md) | [框架选型](02-agent-engineering/04-framework-selection.md) | [Multi-Agent Decision](05-templates/05-multi-agent-decision.md) |
 | 设计 Tool | [Tool、Context、State、Memory](02-agent-engineering/02-tools-context-state-memory.md) | [安全治理](03-delivery/04-security-and-governance.md) | [Tool Contract](05-templates/04-tool-contract.md) |
@@ -60,6 +83,7 @@
 - [知识库治理](00-guide/05-knowledge-governance.md)
 - [知识覆盖与成熟度地图](00-guide/06-coverage-map.md)
 - [机器可读路由索引](knowledge-index.json)
+- [可安装 Router Skill](skills/ship-agent-products/SKILL.md)
 - [术语表](00-guide/03-glossary.md)
 - [官方与延伸资料](08-sources/02-official-sources.md)
 

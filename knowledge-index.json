@@ -19,10 +19,26 @@
       "gate": "Capability Feasibility"
     },
     {
+      "intent": "design-experience",
+      "triggers": ["AI产品体验", "等待", "审批", "失败恢复", "人工接管", "可纠正"],
+      "references": ["01-product/03-product-experience.md"],
+      "template": "05-templates/11-experience-state-map.md",
+      "playbook": "04-playbooks/01-product-and-discovery-pitfalls.md",
+      "gate": "Product & UX"
+    },
+    {
       "intent": "design-agent",
       "triggers": ["Agent设计", "Agent Loop", "Tool", "State", "Memory", "Guardrail"],
       "references": ["02-agent-engineering/01-agent-runtime.md", "02-agent-engineering/02-tools-context-state-memory.md"],
       "template": "05-templates/03-agent-contract.md",
+      "playbook": "04-playbooks/03-runtime-component-pitfalls.md",
+      "gate": "Agent Architecture"
+    },
+    {
+      "intent": "design-tool",
+      "triggers": ["Tool设计", "工具契约", "Schema", "权限", "幂等", "副作用", "审计"],
+      "references": ["02-agent-engineering/02-tools-context-state-memory.md", "03-delivery/04-security-and-governance.md"],
+      "template": "05-templates/04-tool-contract.md",
       "playbook": "04-playbooks/03-runtime-component-pitfalls.md",
       "gate": "Agent Architecture"
     },
