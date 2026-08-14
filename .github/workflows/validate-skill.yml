@@ -5,6 +5,8 @@ on:
     paths:
       - "skills/**"
       - "tests/ship-agent-products/**"
+      - "site/**"
+      - "README.md"
       - "knowledge-index.json"
       - ".github/workflows/validate-skill.yml"
   push:
@@ -12,6 +14,8 @@ on:
     paths:
       - "skills/**"
       - "tests/ship-agent-products/**"
+      - "site/**"
+      - "README.md"
       - "knowledge-index.json"
 
 permissions:

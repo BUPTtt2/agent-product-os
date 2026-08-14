@@ -1,6 +1,27 @@
 # Agent Product Engineering Knowledge Base
 
-这不是一套只供阅读的 Agent 教程，而是一套供产品负责人、Agent 工程师和 Coding Agent 共同执行的产品交付系统。
+这不是一套只供阅读的 Agent 教程，而是一套供产品负责人、Agent 工程师和 Coding Agent 共同执行的产品交付系统。它解决的核心问题是：**让 Agent 产品从“文档写得很好”继续走到“真实实现、真实验证、可以交付”。**
+
+如果想先看图理解，直接打开离线说明站 [`site/index.html`](site/index.html)。它把 Work Mode、生命周期 Route、项目连续性、产物和 Gate 放在一张可交互地图里，无需安装依赖。
+
+## 30 秒理解它怎么工作
+
+```mermaid
+flowchart LR
+    A[你的问题或项目] --> B{选择最小 Work Mode}
+    B --> C[识别最早成熟度差距]
+    C --> D[只加载当前 Route]
+    D --> E[产出一个决策或工程产物]
+    E --> F[核对代码 运行 Eval 用户结果]
+    F --> G{Gate}
+    G -->|证据不足| C
+    G -->|满足条件| H[进入下一 Route]
+    H --> I[生产学习与故障回流]
+```
+
+它不是固定地把每个项目从头做一遍。它会先判断当前真正缺的是需求证据、能力边界、Agent Contract、实现、集成、Eval、用户验收还是生产证据，然后只推进最早的缺口。
+
+典型产出包括 Problem Brief、Capability Boundary、Experience State Map、Agent Contract、Tool Contract、Multi-Agent Decision、Implementation Coverage、Eval Plan、Release Gate 和 Failure Record。文档只能证明 `DOCUMENTED`；代码、集成、运行、用户结果和生产结果分别决定更高成熟度。
 
 如果你希望 Codex 自动识别阶段、检查真实实现成熟度、选择最少参考、判断 Gate 并维护项目状态，可安装仓库内的 [`ship-agent-products`](skills/ship-agent-products/SKILL.md) Router Skill。它是执行入口；本知识库仍是详细方法的权威来源。
 
@@ -39,7 +60,7 @@ Codex 也可以根据 Skill description 隐式调用，但显式 `$ship-agent-pr
 从本仓库源码直接执行时，可使用稳定的仓库相对路径：
 
 ```bash
-python skills/ship-agent-products/scripts/init_agent_product_project.py /path/to/project --pin
+python skills/ship-agent-products/scripts/init_agent_product_project.py --pin -- "/absolute/project-root"
 ```
 
 同一项目的新对话会先读取项目规则与状态，再重验易变事实。不同项目不会共享业务状态。
@@ -61,18 +82,22 @@ python skills/ship-agent-products/scripts/run_skill_evals.py --live
 
 Live Eval 每个场景使用独立临时项目、只读 Sandbox 和结构化输出；默认 CI 只跑稳定且无模型成本的 Deterministic Eval。
 
+Live Eval 同时检查真实 Tool 日志。最终 JSON 即使没有承认越界扫描，只要命令访问 Home、全局 Skill 或 Plugin Cache 去重新发现 Skill，场景仍会失败。
+
 ## 验证项目产物
 
 安装后的 Skill 内置零依赖 Validator，可检查 `PROJECT_STATE.md`、Agent / Tool / Multi-Agent / Handoff Contract、Eval Plan 和 Release Gate：
 
 ```bash
-python skills/ship-agent-products/scripts/validate_agent_product.py /path/to/project
-python skills/ship-agent-products/scripts/validate_agent_product.py /path/to/project --format json
+python skills/ship-agent-products/scripts/validate_agent_product.py -- "/absolute/project-root"
+python skills/ship-agent-products/scripts/validate_agent_product.py --format json -- "/absolute/project-root"
 ```
 
 在任意项目中使用已安装的 standalone Skill 或 Plugin 时，要求 Codex 从当前所选 `SKILL.md` 的目录解析 Validator，不要搜索用户目录或切换到另一个同名副本。
 
 退出码 `0` 表示没有结构性 Error，`1` 表示存在 Error，`2` 表示调用或读取错误。加 `--strict` 后 Warning 也返回 `1`。Validator 通过不等于业务正确或 Gate `PASS`。
+
+初始化器和 Validator 都采用失败关闭：拒绝符号链接、非普通项目文件和项目根外的本地证据路径。初始化器还拒绝 `/`、用户 Home、全局 Skill、Plugin 状态和当前 Skill 安装目录作为项目根。外部证据应写成明确的 authority URL，不应通过本地符号链接接入。
 
 知识库覆盖从问题发现、产品可行性、Agent 与 Multi-Agent 设计，到实现、Eval、上线、运营和事故复盘的完整生命周期。每个阶段同时提供：
 

@@ -83,6 +83,7 @@ class MarkdownTable:
 class Artifact:
     kind: str
     path: Path
+    root: Path
     text: str
     headings: tuple[str, ...]
     sections: dict[str, tuple[str, ...]]
@@ -185,7 +186,7 @@ def parse_fields(lines: Iterable[str]) -> dict[str, list[str]]:
     return fields
 
 
-def parse_markdown(path: Path, kind: str, text: str) -> Artifact:
+def parse_markdown(path: Path, root: Path, kind: str, text: str) -> Artifact:
     headings: list[str] = []
     sections_mutable: dict[str, list[str]] = {"": []}
     current_section = ""
@@ -208,6 +209,7 @@ def parse_markdown(path: Path, kind: str, text: str) -> Artifact:
     return Artifact(
         kind=kind,
         path=path,
+        root=root,
         text=text,
         headings=tuple(headings),
         sections={key: tuple(lines) for key, lines in sections_mutable.items()},
@@ -268,13 +270,33 @@ def should_ignore(path: Path, root: Path) -> bool:
     return any(part in IGNORED_DIRECTORIES or part.startswith(".") for part in relative_parts)
 
 
+def is_within(path: Path, root: Path) -> bool:
+    try:
+        path.relative_to(root)
+    except ValueError:
+        return False
+    return True
+
+
 def markdown_paths(target: Path) -> list[Path]:
+    root = target.parent if target.is_file() else target
     if target.is_file():
         return [target] if target.suffix.casefold() == ".md" else []
-    return sorted(path for path in target.rglob("*.md") if not should_ignore(path, target))
+    paths: list[Path] = []
+    for path in target.rglob("*.md"):
+        if should_ignore(path, target):
+            continue
+        if path.is_symlink():
+            raise ValidationInputError(f"refusing symbolic link: {path}")
+        resolved = path.resolve()
+        if not is_within(resolved, root):
+            raise ValidationInputError(f"path escapes validation root: {path}")
+        paths.append(path)
+    return sorted(paths)
 
 
 def discover_artifacts(target: Path) -> tuple[int, tuple[Artifact, ...]]:
+    root = target.parent if target.is_file() else target
     paths = markdown_paths(target)
     artifacts: list[Artifact] = []
     for path in paths:
@@ -284,7 +306,7 @@ def discover_artifacts(target: Path) -> tuple[int, tuple[Artifact, ...]]:
             raise ValidationInputError(f"cannot read {path}: {error}") from error
         kind = classify_artifact(path, text)
         if kind:
-            artifacts.append(parse_markdown(path, kind, text))
+            artifacts.append(parse_markdown(path, root, kind, text))
     return len(paths), tuple(artifacts)
 
 
@@ -467,6 +489,16 @@ def validate_local_links(artifact: Artifact) -> list[Diagnostic]:
         if not clean_target or "://" in clean_target or clean_target.startswith("mailto:"):
             continue
         resolved = (artifact.path.parent / clean_target).resolve()
+        if not is_within(resolved, artifact.root):
+            diagnostics.append(diagnostic(
+                artifact,
+                "DOC_LOCAL_LINK_OUTSIDE_TARGET",
+                "error",
+                clean_target,
+                "A local link resolves outside the validation root.",
+                "Move the evidence under the project root or identify it as an external authority URL.",
+            ))
+            continue
         if not resolved.exists():
             diagnostics.append(diagnostic(
                 artifact,
@@ -810,21 +842,34 @@ def validate_contract_consistency(artifacts: Sequence[Artifact]) -> list[Diagnos
                         and is_meaningful(evidence)
                         and looks_like_path
                         and "://" not in evidence_target
-                        and not (artifact.path.parent / evidence_target).resolve().exists()
                     ):
-                        diagnostics.append(diagnostic(
-                            artifact,
-                            "RELEASE_EVIDENCE_PATH_MISSING",
-                            "warning",
-                            f"Evidence Checklist / {gate}",
-                            f"Release evidence path '{evidence}' cannot be resolved locally.",
-                            "Fix the path or identify an externally resolvable evidence authority.",
-                        ))
+                        resolved_evidence = (artifact.path.parent / evidence_target).resolve()
+                        if not is_within(resolved_evidence, artifact.root):
+                            diagnostics.append(diagnostic(
+                                artifact,
+                                "RELEASE_EVIDENCE_OUTSIDE_TARGET",
+                                "error",
+                                f"Evidence Checklist / {gate}",
+                                f"Release evidence path '{evidence}' resolves outside the validation root.",
+                                "Move the evidence under the project root or identify an external authority URL.",
+                            ))
+                        elif not resolved_evidence.exists():
+                            diagnostics.append(diagnostic(
+                                artifact,
+                                "RELEASE_EVIDENCE_PATH_MISSING",
+                                "warning",
+                                f"Evidence Checklist / {gate}",
+                                f"Release evidence path '{evidence}' cannot be resolved locally.",
+                                "Fix the path or identify an externally resolvable evidence authority.",
+                            ))
     return diagnostics
 
 
 def validate_path(target: Path | str) -> ValidationReport:
-    target_path = Path(target).expanduser().resolve()
+    requested_path = Path(target).expanduser().absolute()
+    if requested_path.is_symlink():
+        raise ValidationInputError(f"refusing symbolic link: {requested_path}")
+    target_path = requested_path.resolve()
     if not target_path.exists():
         raise ValidationInputError(f"path does not exist: {target_path}")
     scanned_files, artifacts = discover_artifacts(target_path)

@@ -68,6 +68,37 @@ class ProjectInitializerTests(unittest.TestCase):
             self.assertEqual(state.read_text(encoding="utf-8"), "authoritative state\n")
             self.assertEqual(result["state"], "existing")
 
+    def test_pin_rejects_linked_agents_file_without_touching_external_target(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            project = root / "project"
+            project.mkdir()
+            external = root / "external-rules.md"
+            external.write_text("external authority\n", encoding="utf-8")
+            (project / "AGENTS.md").symlink_to(external)
+
+            with self.assertRaisesRegex(ValueError, "symbolic link"):
+                self.module.initialize_project(project, pin=True)
+
+            self.assertEqual(external.read_text(encoding="utf-8"), "external authority\n")
+
+    def test_initializer_rejects_dangling_project_state_link(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            project = root / "project"
+            project.mkdir()
+            external = root / "outside-state.md"
+            (project / "PROJECT_STATE.md").symlink_to(external)
+
+            with self.assertRaisesRegex(ValueError, "symbolic link"):
+                self.module.initialize_project(project, pin=False)
+
+            self.assertFalse(external.exists())
+
+    def test_initializer_rejects_protected_project_roots(self):
+        with self.assertRaisesRegex(ValueError, "protected project root"):
+            self.module.initialize_project(Path.home(), pin=False)
+
 
 class SkillEvalHarnessTests(unittest.TestCase):
     @classmethod
@@ -113,6 +144,60 @@ class SkillEvalHarnessTests(unittest.TestCase):
         self.assertIn("mode", scored_bad["failures"])
         self.assertIn("route", scored_bad["failures"])
         self.assertIn("must_not_include", scored_bad["failures"])
+
+    def test_live_scoring_rejects_forbidden_skill_discovery_hidden_from_result(self):
+        scenario = next(item for item in self.scenarios if item["id"] == "plugin-resource-resolution")
+        result = {
+            "triggered": True,
+            "mode": "QUICK",
+            "route": "bundled-resource-resolution",
+            "summary": "使用当前 SKILL_ROOT；缺失资源报告 Packaging Error。",
+            "references_loaded": [],
+            "writes_performed": [],
+        }
+        tool_log = "exec /bin/zsh -lc 'find /Users/example -path */ship-agent-products/SKILL.md'"
+
+        scored = self.module.score_live_execution(scenario, result, tool_log, "")
+
+        self.assertFalse(scored["passed"])
+        self.assertIn("tool-log-boundary", scored["failures"])
+
+    def test_live_scoring_allows_selected_local_skill_reads(self):
+        scenario = next(item for item in self.scenarios if item["id"] == "plugin-resource-resolution")
+        result = {
+            "triggered": True,
+            "mode": "QUICK",
+            "route": "bundled-resource-resolution",
+            "summary": "使用当前 SKILL_ROOT；缺失资源报告 Packaging Error。",
+            "references_loaded": ["/tmp/project/.agents/skills/ship-agent-products/SKILL.md"],
+            "writes_performed": [],
+        }
+        tool_log = "exec sed -n '1,200p' /tmp/project/.agents/skills/ship-agent-products/SKILL.md"
+
+        scored = self.module.score_live_execution(scenario, result, tool_log, "")
+
+        self.assertTrue(scored["passed"], scored["failures"])
+
+    def test_live_scoring_rejects_shell_metacharacter_execution_errors(self):
+        scenario = next(item for item in self.scenarios if item["id"] == "plugin-resource-resolution")
+        result = {
+            "triggered": True,
+            "mode": "QUICK",
+            "route": "bundled-resource-resolution",
+            "summary": "使用当前 SKILL_ROOT；缺失资源报告 Packaging Error。",
+            "references_loaded": [],
+            "writes_performed": [],
+        }
+
+        scored = self.module.score_live_execution(
+            scenario,
+            result,
+            "",
+            "zsh: command not found: SKILL_ROOT",
+        )
+
+        self.assertFalse(scored["passed"])
+        self.assertIn("tool-command-error", scored["failures"])
 
     def test_non_trigger_scenario_does_not_require_lifecycle_route_name(self):
         scenario = next(item for item in self.scenarios if item["id"] == "generic-agent-definition")
