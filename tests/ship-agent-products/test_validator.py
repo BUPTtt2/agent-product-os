@@ -23,6 +23,7 @@ def complete_project_state() -> str:
 - 项目目标：验证订单异常处理
 - 目标用户与核心任务：运营人员处理异常订单
 - 当前生命周期阶段：Implementation
+- 目标交付级别：内部试用
 - 当前 Gate：Implementation
 - 当前 Gate 状态：CONDITIONAL
 - 更新时间与核验人：2026-08-14 / owner
@@ -42,6 +43,11 @@ def complete_project_state() -> str:
 | 假设或 Unknown | 决策风险 | 最小验证动作 | Owner |
 |---|---|---|---|
 | 生产数据覆盖充分 | 高 | 读取匿名样本 | 产品负责人 |
+
+## Implementation Coverage
+| Capability | 目标成熟度 | 当前成熟度 | 设计依据 | 实现证据 | 集成证据 | 运行证据 | 用户/生产结果 | 状态 | 下一差距 |
+|---|---|---|---|---|---|---|---|---|---|
+| 异常订单只读诊断 | RUNTIME_VERIFIED | RUNTIME_VERIFIED | docs/requirements.md | src/order_agent.py | evidence/integration.json | evidence/trace.json @ 2026-08-14 | N/A | READY | 进入代表性 Eval |
 
 ## Current Design
 - Capability Boundary：仅处理可回滚订单
@@ -114,6 +120,90 @@ class ValidatorTests(unittest.TestCase):
 
         self.assertIn("PS_FACT_EVIDENCE", self.codes(report))
         self.assertIn("PS_FACT_CHECKED_AT", self.codes(report))
+
+    def test_project_state_requires_implementation_coverage(self):
+        text = complete_project_state().replace(
+            """## Implementation Coverage
+| Capability | 目标成熟度 | 当前成熟度 | 设计依据 | 实现证据 | 集成证据 | 运行证据 | 用户/生产结果 | 状态 | 下一差距 |
+|---|---|---|---|---|---|---|---|---|---|
+| 异常订单只读诊断 | RUNTIME_VERIFIED | RUNTIME_VERIFIED | docs/requirements.md | src/order_agent.py | evidence/integration.json | evidence/trace.json @ 2026-08-14 | N/A | READY | 进入代表性 Eval |
+
+""",
+            "",
+        )
+        self.write("PROJECT_STATE.md", text)
+
+        report = validator.validate_path(self.root)
+
+        self.assertIn("PS_IMPLEMENTATION_COVERAGE_MISSING", self.codes(report))
+
+    def test_implementation_coverage_rejects_unknown_maturity(self):
+        text = complete_project_state().replace(
+            "| 异常订单只读诊断 | RUNTIME_VERIFIED | RUNTIME_VERIFIED |",
+            "| 异常订单只读诊断 | MAGIC | COMPLETE |",
+        )
+        self.write("PROJECT_STATE.md", text)
+
+        report = validator.validate_path(self.root)
+
+        self.assertIn("PS_MATURITY_INVALID", self.codes(report))
+
+    def test_implemented_capability_requires_implementation_evidence(self):
+        text = complete_project_state().replace("| src/order_agent.py |", "| |")
+        self.write("PROJECT_STATE.md", text)
+
+        report = validator.validate_path(self.root)
+
+        self.assertIn("PS_MATURITY_EVIDENCE", self.codes(report))
+
+    def test_runtime_verified_capability_requires_runtime_evidence(self):
+        text = complete_project_state().replace("| evidence/trace.json @ 2026-08-14 |", "| |")
+        self.write("PROJECT_STATE.md", text)
+
+        report = validator.validate_path(self.root)
+
+        self.assertIn("PS_MATURITY_EVIDENCE", self.codes(report))
+
+    def test_integrated_capability_requires_integration_evidence(self):
+        text = complete_project_state().replace("| evidence/integration.json |", "| |")
+        self.write("PROJECT_STATE.md", text)
+
+        report = validator.validate_path(self.root)
+
+        self.assertIn("PS_MATURITY_EVIDENCE", self.codes(report))
+
+    def test_user_verified_capability_requires_user_outcome(self):
+        text = complete_project_state().replace(
+            "| RUNTIME_VERIFIED | RUNTIME_VERIFIED |",
+            "| USER_VERIFIED | USER_VERIFIED |",
+        ).replace("| N/A | READY |", "| | READY |")
+        self.write("PROJECT_STATE.md", text)
+
+        report = validator.validate_path(self.root)
+
+        self.assertIn("PS_MATURITY_EVIDENCE", self.codes(report))
+
+    def test_maturity_gap_cannot_be_marked_ready(self):
+        text = complete_project_state().replace(
+            "| RUNTIME_VERIFIED | RUNTIME_VERIFIED |",
+            "| USER_VERIFIED | RUNTIME_VERIFIED |",
+        )
+        self.write("PROJECT_STATE.md", text)
+
+        report = validator.validate_path(self.root)
+
+        self.assertIn("PS_MATURITY_GAP_STATUS", self.codes(report))
+
+    def test_maturity_gap_requires_next_delivery_action(self):
+        text = complete_project_state().replace(
+            "| RUNTIME_VERIFIED | RUNTIME_VERIFIED | docs/requirements.md | src/order_agent.py | evidence/integration.json | evidence/trace.json @ 2026-08-14 | N/A | READY | 进入代表性 Eval |",
+            "| USER_VERIFIED | RUNTIME_VERIFIED | docs/requirements.md | src/order_agent.py | evidence/integration.json | evidence/trace.json @ 2026-08-14 | N/A | PARTIAL | |",
+        )
+        self.write("PROJECT_STATE.md", text)
+
+        report = validator.validate_path(self.root)
+
+        self.assertIn("PS_MATURITY_GAP_NEXT", self.codes(report))
 
     def test_historical_only_pass_is_warning_and_strict_failure(self):
         text = complete_project_state().replace("CONDITIONAL", "PASS", 1).replace(
@@ -449,7 +539,7 @@ class ValidatorTests(unittest.TestCase):
 
         payload = json.loads(output.getvalue())
         self.assertEqual(exit_code, 0)
-        self.assertEqual(payload["schema_version"], "0.1")
+        self.assertEqual(payload["schema_version"], "0.2")
         self.assertIn("summary", payload)
         self.assertIn("diagnostics", payload)
 

@@ -2,7 +2,9 @@
 
 这不是一套只供阅读的 Agent 教程，而是一套供产品负责人、Agent 工程师和 Coding Agent 共同执行的产品交付系统。
 
-如果你希望 Codex 自动识别阶段、选择最少参考、检查 Gate 并维护项目状态，可安装仓库内的 [`ship-agent-products`](skills/ship-agent-products/SKILL.md) Router Skill。它是执行入口；本知识库仍是详细方法的权威来源。
+如果你希望 Codex 自动识别阶段、检查真实实现成熟度、选择最少参考、判断 Gate 并维护项目状态，可安装仓库内的 [`ship-agent-products`](skills/ship-agent-products/SKILL.md) Router Skill。它是执行入口；本知识库仍是详细方法的权威来源。
+
+仓库根目录同时提供 `agent-product-os` Codex Plugin Alpha manifest。当前 Alpha 用于验证完整 Skill 的插件包装与元数据，不包含 MCP、App、Hook、认证或外部写权限；公开 marketplace 安装将在多项目 Skill Eval 后提供。现阶段稳定安装入口仍是下方 Router Skill 命令。
 
 ## 安装 Router Skill
 
@@ -13,8 +15,8 @@ npx skills add BUPTtt2/agent-product-os -g -y --copy -a codex -s ship-agent-prod
 安装后在新任务中显式调用：
 
 ```text
-使用 $ship-agent-products。先识别当前生命周期阶段、证据缺口和 Gate，
-只加载必要知识，生成本阶段产物，并给出下一条最短验证路径。
+使用 $ship-agent-products。先识别目标交付级别、当前生命周期阶段和实现成熟度差距，
+只加载必要知识，生成本阶段产物，并给出下一项交付动作和下一 Gate。
 ```
 
 本地开发验证：

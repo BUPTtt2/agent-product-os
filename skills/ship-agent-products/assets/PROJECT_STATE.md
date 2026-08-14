@@ -6,6 +6,7 @@
 
 - 项目目标：
 - 目标用户与核心任务：
+- 目标交付级别：学习 / 设计 / Prototype / 内部试用 / Release Candidate / Production Learning
 - 当前生命周期阶段：
 - 当前 Gate：
 - 当前 Gate 状态：PASS / CONDITIONAL / BLOCKED / NOT ASSESSED
@@ -17,6 +18,12 @@
 | Current Fact | 当前证据 | 核验时间 | 易变性 |
 |---|---|---|---|
 | | | | |
+
+## Implementation Coverage
+
+| Capability | 目标成熟度 | 当前成熟度 | 设计依据 | 实现证据 | 集成证据 | 运行证据 | 用户/生产结果 | 状态 | 下一差距 |
+|---|---|---|---|---|---|---|---|---|---|
+| | ABSENT / DOCUMENTED / IMPLEMENTED / INTEGRATED / RUNTIME_VERIFIED / USER_VERIFIED / PRODUCTION_PROVEN | ABSENT / DOCUMENTED / IMPLEMENTED / INTEGRATED / RUNTIME_VERIFIED / USER_VERIFIED / PRODUCTION_PROVEN | | | | | | READY / PARTIAL / BLOCKED | |
 
 ## 历史证据
 
@@ -70,4 +77,4 @@
 
 ## 新对话启动提示
 
-> 使用 `$ship-agent-products`。先读取本文件及其链接的权威材料，重新核验易变事实。说明当前 Route、证据缺口和 Gate 状态，再推进下一条最短验证路径。不要从头重做已有当前证据支持的决策。
+> 使用 `$ship-agent-products`。先读取本文件及其链接的权威材料，重新核验易变事实，并复查 Implementation Coverage 中低于目标成熟度的 Capability。说明当前 Route、成熟度差距和 Gate 状态，再推进下一项交付动作。不要把设计文档当成实现证据，也不要从头重做已有当前证据支持的决策。

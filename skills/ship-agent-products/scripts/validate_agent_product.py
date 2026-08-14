@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Iterable, Sequence
 from urllib.parse import unquote
 
-SCHEMA_VERSION = "0.1"
+SCHEMA_VERSION = "0.2"
 IGNORED_DIRECTORIES = {
     ".git",
     ".idea",
@@ -46,6 +46,16 @@ PLACEHOLDER_VALUES = {
 }
 NONE_VALUES = {"无", "none", "n/a", "na", "不适用", "not applicable"}
 UNLOCATABLE_EVIDENCE = {"已完成", "完成", "通过", "pass", "passed", "ok", "成功"}
+MATURITY_LEVELS = (
+    "ABSENT",
+    "DOCUMENTED",
+    "IMPLEMENTED",
+    "INTEGRATED",
+    "RUNTIME_VERIFIED",
+    "USER_VERIFIED",
+    "PRODUCTION_PROVEN",
+)
+MATURITY_INDEX = {level: index for index, level in enumerate(MATURITY_LEVELS)}
 
 
 @dataclass(frozen=True)
@@ -473,6 +483,7 @@ PROJECT_STATE_HEADINGS = (
     ("Snapshot",),
     ("已证实事实", "Confirmed Facts"),
     ("未验证假设", "Unverified Assumptions"),
+    ("Implementation Coverage",),
     ("Current Design",),
     ("Current Evidence",),
     ("Open Risks",),
@@ -480,6 +491,92 @@ PROJECT_STATE_HEADINGS = (
     ("下一条最短验证路径", "Next Shortest Path"),
     ("新对话启动提示", "New Conversation Prompt"),
 )
+
+
+def maturity_level(value: str) -> str:
+    return value.strip().strip("`*_").upper().replace(" ", "_").replace("-", "_")
+
+
+def validate_implementation_coverage(artifact: Artifact) -> list[Diagnostic]:
+    diagnostics: list[Diagnostic] = []
+    table = table_for_section(artifact, ("Implementation Coverage",))
+    rows = meaningful_rows(table)
+    if table is None or not rows:
+        return [diagnostic(
+            artifact,
+            "PS_IMPLEMENTATION_COVERAGE_MISSING",
+            "error",
+            "Implementation Coverage",
+            "Project State has no capability maturity evidence matrix.",
+            "Add at least one Capability row with target maturity, observed maturity, evidence, status, and next gap.",
+        )]
+
+    for row in rows:
+        capability = cell_by_headers(row, table.headers, ("Capability", "能力"))
+        if not is_meaningful(capability):
+            continue
+        target = maturity_level(cell_by_headers(row, table.headers, ("目标成熟度", "Target Maturity")))
+        observed = maturity_level(cell_by_headers(row, table.headers, ("当前成熟度", "Observed Maturity")))
+        invalid = [value for value in (target, observed) if value not in MATURITY_INDEX]
+        if invalid:
+            diagnostics.append(diagnostic(
+                artifact,
+                "PS_MATURITY_INVALID",
+                "error",
+                f"Implementation Coverage / {capability}",
+                f"Capability maturity contains unsupported value(s): {', '.join(invalid)}.",
+                f"Use one of: {', '.join(MATURITY_LEVELS)}.",
+            ))
+            continue
+
+        observed_index = MATURITY_INDEX[observed]
+        evidence_requirements = (
+            ("DOCUMENTED", ("设计依据", "Design Authority"), "design authority"),
+            ("IMPLEMENTED", ("实现证据", "Implementation Evidence"), "implementation evidence"),
+            ("INTEGRATED", ("集成证据", "Integration Evidence"), "integration evidence"),
+            ("RUNTIME_VERIFIED", ("运行证据", "Runtime Evidence"), "current runtime evidence with verification time"),
+            ("USER_VERIFIED", ("用户/生产结果", "用户结果", "User Outcome"), "user outcome evidence"),
+            ("PRODUCTION_PROVEN", ("用户/生产结果", "生产证据", "Production Outcome"), "production outcome evidence"),
+        )
+        for required_level, headers, label in evidence_requirements:
+            if observed_index < MATURITY_INDEX[required_level]:
+                continue
+            value = cell_by_headers(row, table.headers, headers)
+            missing = not is_applicable(value)
+            if required_level == "RUNTIME_VERIFIED" and not missing:
+                missing = not bool(re.search(r"\b20\d{2}[-/]\d{1,2}[-/]\d{1,2}\b", value))
+            if missing:
+                diagnostics.append(diagnostic(
+                    artifact,
+                    "PS_MATURITY_EVIDENCE",
+                    "error",
+                    f"Implementation Coverage / {capability} / {required_level}",
+                    f"Observed maturity {observed} is not supported by {label}.",
+                    f"Add locatable {label} or lower the observed maturity.",
+                ))
+
+        if observed_index < MATURITY_INDEX[target]:
+            status = normalize(cell_by_headers(row, table.headers, ("状态", "Status")))
+            if status not in {"partial", "blocked"}:
+                diagnostics.append(diagnostic(
+                    artifact,
+                    "PS_MATURITY_GAP_STATUS",
+                    "error",
+                    f"Implementation Coverage / {capability} / Status",
+                    f"Observed maturity {observed} is below target {target} but the row is not PARTIAL or BLOCKED.",
+                    "Set Status to PARTIAL or BLOCKED and keep the capability on the active delivery path.",
+                ))
+            next_gap = cell_by_headers(row, table.headers, ("下一差距", "Next Gap", "Next Delivery Action"))
+            if not is_meaningful(next_gap):
+                diagnostics.append(diagnostic(
+                    artifact,
+                    "PS_MATURITY_GAP_NEXT",
+                    "error",
+                    f"Implementation Coverage / {capability} / Next Gap",
+                    "A capability below target maturity has no concrete next delivery action.",
+                    "Name the smallest implementation, integration, runtime, user, or production action that closes the next maturity gap.",
+                ))
+    return diagnostics
 
 
 def validate_project_state(artifact: Artifact) -> list[Diagnostic]:
@@ -495,6 +592,7 @@ def validate_project_state(artifact: Artifact) -> list[Diagnostic]:
                 f"Add one of these headings: {', '.join(alternatives)}.",
             ))
     required_field_groups = (
+        ("目标交付级别", "Target Delivery Level"),
         ("当前生命周期阶段",),
         ("当前 Gate",),
         ("更新时间", "更新时间与核验人"),
@@ -511,6 +609,8 @@ def validate_project_state(artifact: Artifact) -> list[Diagnostic]:
                 "Project State lacks a required routing or authority value.",
                 f"Provide one of: {', '.join(alternatives)}.",
             ))
+
+    diagnostics.extend(validate_implementation_coverage(artifact))
 
     fact_table = table_for_section(artifact, ("已证实事实", "Confirmed Facts"))
     fact_rows = meaningful_rows(fact_table)

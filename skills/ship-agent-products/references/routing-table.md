@@ -23,6 +23,24 @@ Choose the route by the next decision, not by the user's loudest noun. When seve
 4. `design-multi-agent` may follow `design-agent`, but cannot replace an untested single-Agent or Workflow baseline.
 5. `release-operate` requires current Eval and recovery evidence; historical Demo success is insufficient.
 
+## Maturity-Aware Routing
+
+Lifecycle and implementation maturity are separate. For every Capability required by the target delivery level:
+
+1. Record target and observed maturity in `Implementation Coverage`.
+2. Use `DOCUMENTED` as the ceiling when only a PRD, design, Contract, plan, screenshot, or status document exists.
+3. Choose the earliest Capability below target maturity, then map its gap to a Route.
+
+| Earliest gap | Route |
+|---|---|
+| Missing problem, boundary, experience, Agent, Tool, or Multi-Agent decision | The corresponding design Route |
+| Design exists but source implementation or real integration is missing | `implement-with-coding-agent` |
+| Current implementation behaves differently from its Contract or target user task | `debug-failure`, then the owning design or implementation Route |
+| Runtime path works but representative quality, recovery, regression, or comparison evidence is missing | `evaluate-agent` |
+| Eval passes but rollout, monitoring, rollback, ownership, or production learning is missing | `release-operate` |
+
+Never skip Implementation because design documentation is detailed. If code, runtime, user, or production access is unavailable, record `Unknown`; do not promote maturity.
+
 ## Minimal Standalone Fields
 
 If the companion knowledge base is unavailable, do not invent detailed doctrine. Produce the named artifact with the common fields required by `SKILL.md`, plus:
