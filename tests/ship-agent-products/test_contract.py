@@ -17,12 +17,14 @@ readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
 routing_text = (SKILL / "references" / "routing-table.md").read_text(encoding="utf-8")
 evidence_text = (SKILL / "references" / "evidence-and-gates.md").read_text(encoding="utf-8")
 output_text = (SKILL / "references" / "output-contract.md").read_text(encoding="utf-8")
+continuity_text = (SKILL / "references" / "continuity-and-scope.md").read_text(encoding="utf-8")
 state_text = (SKILL / "assets" / "PROJECT_STATE.md").read_text(encoding="utf-8")
 report_text = (SKILL / "assets" / "ROUTING_REPORT.md").read_text(encoding="utf-8")
 openai_text = (SKILL / "agents" / "openai.yaml").read_text(encoding="utf-8")
 validator_path = SKILL / "scripts" / "validate_agent_product.py"
 cases = json.loads((Path(__file__).parent / "cases.json").read_text(encoding="utf-8"))
 knowledge_index = json.loads((ROOT / "knowledge-index.json").read_text(encoding="utf-8"))
+plugin_manifest = json.loads((ROOT / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
 indexed_routes = {route["intent"] for route in knowledge_index["routes"]}
 maturity_levels = {"ABSENT", "DOCUMENTED", "IMPLEMENTED", "INTEGRATED", "RUNTIME_VERIFIED", "USER_VERIFIED", "PRODUCTION_PROVEN"}
 
@@ -95,4 +97,16 @@ require("protected project root" in skill_text, "Skill must define protected ini
 require("site/index.html" in readme_text, "README must link the offline explainer")
 require("-- \"/absolute/project-or-artifact-path\"" in skill_text, "Validator example must use an argv boundary")
 require("--pin -- \"/absolute/project-root\"" in (SKILL / "references" / "continuity-and-scope.md").read_text(encoding="utf-8"), "Initializer example must use an argv boundary")
+for review_contract in [
+    "QUICK`: 0 reviews",
+    "FOCUSED`: at most 1 targeted review",
+    "LIFECYCLE`: 1 review at the current Gate",
+    "AUDIT`: 1 evidence review",
+    "Do not repeat a passed review against unchanged evidence",
+]:
+    require(review_contract in continuity_text, f"missing review budget contract: {review_contract}")
+require(plugin_manifest["version"].split("+", 1)[0] == "0.5.0", "effect dashboard release must use plugin version 0.5.0")
+require(plugin_manifest.get("mcpServers") == "./.mcp.json", "plugin must package its local MCP server")
+require("Effect dashboard" in plugin_manifest["interface"]["capabilities"], "plugin UI must advertise the effect dashboard")
+require("Effect Receipt" in skill_text, "Skill must define when to record effect attribution")
 print(f"PASS: {len(cases)} routing cases and skill contract validated")

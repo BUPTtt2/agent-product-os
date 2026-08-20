@@ -17,7 +17,9 @@ Turn a vague Agent-product request into the minimum current-stage decision, arti
 6. Produce or update one stage-appropriate artifact.
 7. Judge the Gate from external evidence; never treat model claims as completion.
 8. Record confirmed facts, unknowns, risks, decisions, Implementation Coverage, and the shortest next verification path.
-9. End with the next Codex delivery action, any user or external responsibility action, and the next Gate.
+9. Apply the Work Mode review budget; do not repeat a passed review against unchanged evidence.
+10. For material concrete-project work, record an Effect Receipt when the plugin Tool is available.
+11. End with the next Codex delivery action, any user or external responsibility action, and the next Gate.
 
 ## Resolve Bundled Resources
 
@@ -167,6 +169,14 @@ At the end of authorized project work:
 6. Keep one authority for each decision; revise it instead of appending conflicting notes.
 
 Never copy credentials, personal data, or production secrets into project state, prompts, logs, docs, or memory. Require explicit authority, approval, auditability, and rollback before 真实数据写入、external messages、production changes or other 不可逆操作.
+
+## Make Skill Effect Visible
+
+Read [references/effect-receipts.md](references/effect-receipts.md) only when the turn qualifies for a receipt, the user asks whether the Skill was used, or the effect dashboard is requested.
+
+Record no receipt for `QUICK` or answer-only work. For qualifying concrete-project work, record one receipt after the Gate and next action are known. Count only reviews selected by the Review Budget. Keep ordinary implementation evidence distinct from decisions attributable to this Skill.
+
+Render the dashboard only when the user asks to see Skill effect, a handoff needs the attribution chain, or the current Gate decision materially benefits from it. Do not attach UI to every data Tool call.
 
 ## Finish the Turn
 

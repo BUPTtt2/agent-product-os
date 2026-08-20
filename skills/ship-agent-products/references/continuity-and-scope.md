@@ -28,6 +28,19 @@ Mode controls breadth and persistence, not expertise. A `QUICK` answer can still
 
 When the request names explicit non-goals, enforce them as a scope boundary. Do not add commercial, release, architecture, or implementation work to a bounded decision unless it is a proven prerequisite.
 
+## Review Budget
+
+Treat review as a bounded verification action, not as an always-on loop:
+
+- `QUICK`: 0 reviews. Recheck only after a new failure or a newly discovered irreversible risk.
+- `FOCUSED`: at most 1 targeted review of the changed Contract or implementation boundary.
+- `LIFECYCLE`: 1 review at the current Gate. Do not review deferred lifecycle stages.
+- `AUDIT`: 1 evidence review; add at most 1 targeted implementation review only when this turn changes code.
+
+Do not repeat a passed review against unchanged evidence. Re-review only after a failed check, material Contract change, new conflicting evidence, or a changed high-risk boundary. Standards and Spec axes are alternatives selected by the observed risk, not a mandatory pair. Add a security review only when the task changes permissions, credentials, untrusted input, sensitive data, external writes, production boundaries, or irreversible actions.
+
+Record the selected review budget and reviews used in the Effect Receipt when one is produced. Reaching the budget ends review unless a repeat condition above is present; it does not weaken the current Gate criteria.
+
 ## Depth Contract
 
 When the user asks for detailed, professional, deep, comprehensive, architectural, Agent, Tool, Memory, State, Multi-Agent, framework, failure-recovery, security, or Eval analysis, expand within the current Route:

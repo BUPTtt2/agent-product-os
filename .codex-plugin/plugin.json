@@ -1,6 +1,6 @@
 {
   "name": "agent-product-os",
-  "version": "0.4.1",
+  "version": "0.5.0+codex.20260820084738",
   "description": "Evidence-gated lifecycle delivery system for Agent products, from problem validation through production learning.",
   "author": {
     "name": "BUPTtt2",
@@ -17,6 +17,7 @@
     "codex-skill"
   ],
   "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Agent Product OS",
     "shortDescription": "Ship Agent products with evidence-gated lifecycle decisions.",
@@ -30,6 +31,7 @@
       "Implementation maturity",
       "Artifact validation",
       "Skill Eval harness",
+      "Effect dashboard",
       "Multi-Agent necessity",
       "Release evidence"
     ],

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "agent-product-os": {
+      "command": "node",
+      "args": ["./mcp-server/dist/server.js"],
+      "cwd": "."
+    }
+  }
+}

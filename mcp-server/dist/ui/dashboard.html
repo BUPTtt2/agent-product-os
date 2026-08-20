@@ -1,0 +1,102 @@
+<main id="agent-product-effect" aria-live="polite">
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: transparent; color: light-dark(#17201c, #edf4ef); font: 14px/1.45 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    #agent-product-effect { --paper: light-dark(#f7f8f5, #151b18); --line: light-dark(#d8ddd8, #37413b); --muted: light-dark(#66716a, #aab5ae); --direct: #198b5f; --inferred: #b87913; --unknown: #77817b; --danger: #b94a48; min-height: 260px; padding: 18px; border: 1px solid var(--line); background: var(--paper); }
+    header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+    h1 { margin: 0; font: 650 18px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: -.035em; }
+    .subtitle { margin-top: 5px; color: var(--muted); font-size: 12px; }
+    .activation { flex: none; padding: 5px 8px; border: 1px solid currentColor; font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; }
+    .activation[data-state="DIRECT"] { color: var(--direct); }
+    .activation[data-state="INFERRED"] { color: var(--inferred); }
+    .activation[data-state="NOT_OBSERVED"] { color: var(--unknown); }
+    .rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 18px 0; border: 1px solid var(--line); }
+    .rail section { position: relative; min-height: 108px; padding: 13px; border-right: 1px solid var(--line); }
+    .rail section:last-child { border-right: 0; }
+    .rail section:not(:last-child)::after { content: "→"; position: absolute; right: -10px; top: 18px; z-index: 1; width: 19px; height: 19px; display: grid; place-items: center; background: var(--paper); color: var(--muted); }
+    .rail-label { color: var(--muted); font: 600 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .1em; text-transform: uppercase; }
+    .rail-value { margin-top: 23px; font-weight: 650; overflow-wrap: anywhere; }
+    .rail-detail { margin-top: 4px; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+    .body { display: grid; grid-template-columns: 1.05fr .95fr; gap: 18px; }
+    h2 { margin: 0 0 8px; color: var(--muted); font: 650 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li { padding: 7px 0 7px 15px; border-top: 1px solid var(--line); position: relative; overflow-wrap: anywhere; }
+    li::before { content: ""; position: absolute; left: 1px; top: 13px; width: 5px; height: 5px; background: var(--direct); }
+    .empty { color: var(--muted); padding: 7px 0; }
+    .next { padding: 13px; border-left: 3px solid var(--direct); background: color-mix(in srgb, var(--direct) 8%, transparent); font-weight: 650; overflow-wrap: anywhere; }
+    .blockers { margin-top: 16px; }
+    .blockers li::before { background: var(--danger); }
+    .meta { margin-top: 13px; color: var(--muted); font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+    button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--direct); outline-offset: 3px; }
+    @media (max-width: 620px) {
+      #agent-product-effect { padding: 14px; }
+      header, .body { grid-template-columns: 1fr; display: grid; }
+      .activation { justify-self: start; }
+      .rail { grid-template-columns: 1fr; }
+      .rail section { min-height: 0; border-right: 0; border-bottom: 1px solid var(--line); }
+      .rail section:last-child { border-bottom: 0; }
+      .rail section:not(:last-child)::after { content: "↓"; right: 12px; top: auto; bottom: -10px; }
+      .rail-value { margin-top: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+  </style>
+  <header>
+    <div><h1>Agent Product OS</h1><div class="subtitle">Effect evidence, not activity telemetry</div></div>
+    <div class="activation" data-state="NOT_OBSERVED">NOT_OBSERVED</div>
+  </header>
+  <div class="rail" aria-label="Skill effect evidence chain">
+    <section><div class="rail-label">Activation</div><div class="rail-value" data-field="activation">Not observed</div><div class="rail-detail" data-field="skillVersion">No receipt</div></section>
+    <section><div class="rail-label">Decision</div><div class="rail-value" data-field="route">Unknown route</div><div class="rail-detail" data-field="mode">Unknown mode</div></section>
+    <section><div class="rail-label">Gate</div><div class="rail-value" data-field="gate">Unknown</div><div class="rail-detail" data-field="reviews">Reviews 0/0</div></section>
+    <section><div class="rail-label">Next action</div><div class="rail-value" data-field="nextAction">Record a verified Effect Receipt</div><div class="rail-detail">Shortest evidence-backed step</div></section>
+  </div>
+  <div class="body">
+    <section><h2>Decisions changed</h2><ul data-list="decisions"><li class="empty">No attributed decision changes</li></ul></section>
+    <section><h2>Evidence and artifacts</h2><ul data-list="evidence"><li class="empty">No locatable evidence</li></ul><div class="blockers"><h2>Blockers</h2><ul data-list="blockers"><li class="empty">No recorded blockers</li></ul></div></section>
+  </div>
+  <div class="meta" data-field="meta">No Effect Receipt was observed. This is not evidence of zero effect.</div>
+  <script>
+    (() => {
+      const root = document.getElementById("agent-product-effect");
+      const text = (selector, value) => { const node = root.querySelector(selector); if (node) node.textContent = value; };
+      const fill = (name, values, empty) => {
+        const list = root.querySelector(`[data-list="${name}"]`);
+        if (!list) return;
+        list.replaceChildren();
+        const items = Array.isArray(values) && values.length ? values : [empty];
+        for (const value of items) {
+          const item = document.createElement("li");
+          item.textContent = String(value);
+          if (items.length === 1 && value === empty) item.className = "empty";
+          list.append(item);
+        }
+      };
+      const render = (payload) => {
+        const receipt = payload?.receipt;
+        const activation = receipt?.activation ?? "NOT_OBSERVED";
+        const activationNode = root.querySelector(".activation");
+        activationNode.dataset.state = activation;
+        activationNode.textContent = activation;
+        text('[data-field="activation"]', activation === "DIRECT" ? "Directly observed" : activation === "INFERRED" ? "Method influence" : "Not observed");
+        text('[data-field="skillVersion"]', receipt ? `Skill ${receipt.skillVersion}` : "No receipt");
+        text('[data-field="route"]', receipt?.route ?? "Unknown route");
+        text('[data-field="mode"]', receipt?.mode ?? "Unknown mode");
+        text('[data-field="gate"]', receipt ? `${receipt.gateBefore} → ${receipt.gateAfter}` : "Unknown");
+        text('[data-field="reviews"]', `Reviews ${receipt?.reviewsUsed ?? 0}/${receipt?.reviewBudget ?? 0}`);
+        text('[data-field="nextAction"]', receipt?.nextAction ?? "Record a verified Effect Receipt");
+        fill("decisions", receipt?.decisionsChanged, "No attributed decision changes");
+        fill("evidence", receipt ? [...receipt.artifacts, ...receipt.evidence] : [], "No locatable evidence");
+        fill("blockers", receipt?.blockers, "No recorded blockers");
+        text('[data-field="meta"]', receipt ? `${receipt.recordedAt} · ${payload.projectRoot}` : "No Effect Receipt was observed. This is not evidence of zero effect.");
+      };
+      window.addEventListener("message", (event) => {
+        if (event.source !== window.parent) return;
+        const message = event.data;
+        if (!message || message.jsonrpc !== "2.0") return;
+        if (message.method === "ui/notifications/tool-result") render(message.params?.structuredContent);
+      }, { passive: true });
+      if (window.openai?.toolOutput) render(window.openai.toolOutput);
+    })();
+  </script>
+</main>

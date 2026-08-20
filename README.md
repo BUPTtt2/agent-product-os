@@ -25,7 +25,7 @@ flowchart LR
 
 如果你希望 Codex 自动识别阶段、检查真实实现成熟度、选择最少参考、判断 Gate 并维护项目状态，可安装仓库内的 [`ship-agent-products`](skills/ship-agent-products/SKILL.md) Router Skill。它是执行入口；本知识库仍是详细方法的权威来源。
 
-仓库根目录同时提供 `agent-product-os` Codex Plugin Beta。Beta 已包含四档工作模式、Implementation Maturity、项目连续性、Deterministic/Live Skill Eval 和本地 Marketplace 安装链路，不包含 MCP、App、Hook、认证或外部写权限。公开 Universal Plugin Directory 提交仍需第三方安装反馈和发布审查。
+仓库根目录同时提供 `agent-product-os` Codex Plugin Beta。Beta 已包含四档工作模式、Implementation Maturity、项目连续性、Deterministic/Live Skill Eval、本地 Effect Receipt、MCP 数据层和对话内效果面板。它不读取全局任务历史，不包含认证、云同步或外部业务写权限。公开 Universal Plugin Directory 提交仍需第三方安装反馈和发布审查。
 
 Skill 不会把每个问题都扩展成完整生命周期：
 
@@ -35,6 +35,20 @@ Skill 不会把每个问题都扩展成完整生命周期：
 | `FOCUSED` | 深入完成一个 Agent 产品 Route 或 Contract |
 | `LIFECYCLE` | 从痛点开始并跨需求、设计、实现、Eval、上线持续推进 |
 | `AUDIT` | 接手、恢复、上线或故障场景，先核对真实证据 |
+
+默认审查预算随 Mode 缩放：`QUICK` 不审，`FOCUSED` 最多一次定向审查，`LIFECYCLE` 在当前 Gate 审一次，`AUDIT` 先做一次证据审查；只有代码实际改变时才增加一次定向实现审查。已通过且证据未变化时不会重复审查。
+
+## 查看 Skill 实际产生的效果
+
+插件将可归因的项目工作记录为 `.agent-product-os/receipts/*.json`。记录只说明 Skill 是否被直接使用、选择了什么 Route 和 Gate、改变了哪些决策、使用了多少审查预算以及下一步是什么，不把测试数量或代码行数换算成虚假的效果分数。
+
+在 Codex 中可以直接说：
+
+```text
+使用 Agent Product OS，显示这个项目最新的 Skill Effect Dashboard。
+```
+
+插件会先调用 `agent_product_get_effect`，再调用 `agent_product_render_dashboard`。没有回执时显示 `NOT_OBSERVED`，不会猜测 Skill 已经使用，也不会把“没观察到”解释为“没有效果”。
 
 ## 安装 Router Skill
 
@@ -72,6 +86,7 @@ python tests/ship-agent-products/test_contract.py
 python -m unittest discover -s tests/ship-agent-products -p 'test_*.py' -v
 python skills/ship-agent-products/scripts/run_skill_evals.py
 python ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/ship-agent-products
+cd mcp-server && npm test && npm run build
 ```
 
 发布前运行独立的 Live Codex Eval：
