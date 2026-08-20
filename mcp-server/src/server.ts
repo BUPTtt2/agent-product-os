@@ -38,8 +38,8 @@ const readOnlyAnnotations = {
 export const effectToolDefinitions: EffectToolDefinition[] = [
   {
     name: "agent_product_record_effect",
-    title: "Record Agent Product OS effect",
-    description: "Validate and idempotently record one explicit Skill Effect Receipt inside the selected project.",
+    title: "记录 Agent Product OS 效果",
+    description: "校验并幂等地记录当前项目的一条 Skill 效果回执。",
     annotations: {
       readOnlyHint: false,
       destructiveHint: false,
@@ -49,46 +49,46 @@ export const effectToolDefinitions: EffectToolDefinition[] = [
   },
   {
     name: "agent_product_get_effect",
-    title: "Get latest Agent Product OS effect",
-    description: "Read the latest bounded Effect Receipt from one selected project without scanning task history.",
+    title: "读取最新 Agent Product OS 效果",
+    description: "读取指定项目最新的效果回执，不扫描全局任务历史。",
     annotations: readOnlyAnnotations,
   },
   {
     name: "agent_product_list_effects",
-    title: "List Agent Product OS effects",
-    description: "List paginated Effect Receipts from one selected project.",
+    title: "列出 Agent Product OS 效果",
+    description: "分页列出指定项目的 Skill 效果回执。",
     annotations: readOnlyAnnotations,
   },
   {
     name: "agent_product_render_dashboard",
-    title: "Show Agent Product OS effect dashboard",
-    description: "Render a previously fetched Effect Receipt. Call agent_product_get_effect first, then pass its receipt here.",
+    title: "显示 Agent Product OS 效果面板",
+    description: "渲染已读取的 Skill 效果回执。先调用 agent_product_get_effect，再传入返回的 receipt。",
     annotations: readOnlyAnnotations,
   },
 ];
 
 function readableError(error: unknown): string {
   if (error instanceof z.ZodError)
-    return error.issues.map((issue) => `${issue.path.join(".") || "input"}: ${issue.message}`).join("; ");
+    return error.issues.map((issue) => `${issue.path.join(".") || "输入"}：不符合格式或取值要求`).join("；");
   return error instanceof Error ? error.message : String(error);
 }
 
 function failure(error: unknown) {
   return {
     isError: true as const,
-    content: [{ type: "text" as const, text: `Agent Product OS error: ${readableError(error)}` }],
+    content: [{ type: "text" as const, text: `Agent Product OS 错误：${readableError(error)}` }],
   };
 }
 
 function receiptText(receipt: EffectReceipt | null): string {
   if (!receipt)
-    return "No Effect Receipt was observed for this project. This does not mean the Skill had no effect.";
+    return "尚未观察到该项目的 Skill 效果回执；这不等于 Skill 没有效果。";
   return [
-    `Activation: ${receipt.activation}`,
-    `Mode / Route: ${receipt.mode} / ${receipt.route}`,
-    `Gate: ${receipt.gateBefore} → ${receipt.gateAfter}`,
-    `Reviews: ${receipt.reviewsUsed}/${receipt.reviewBudget}`,
-    `Next action: ${receipt.nextAction}`,
+    `使用情况：${receipt.activation}`,
+    `模式 / 路由：${receipt.mode} / ${receipt.route}`,
+    `阶段门禁：${receipt.gateBefore} → ${receipt.gateAfter}`,
+    `审查：${receipt.reviewsUsed}/${receipt.reviewBudget}`,
+    `下一步：${receipt.nextAction}`,
   ].join("\n");
 }
 
@@ -126,7 +126,7 @@ export async function createAgentProductServer(): Promise<McpServer> {
         };
         return {
           structuredContent,
-          content: [{ type: "text", text: `${result.status}: ${result.path}\n${receiptText(result.receipt)}` }],
+          content: [{ type: "text", text: `${result.status === "created" ? "已创建" : "未变化"}：${result.path}\n${receiptText(result.receipt)}` }],
         };
       } catch (error) {
         return failure(error);
@@ -196,15 +196,15 @@ export async function createAgentProductServer(): Promise<McpServer> {
       annotations: renderDefinition.annotations,
       _meta: {
         ui: { resourceUri: dashboardResourceUri },
-        "openai/toolInvocation/invoking": "Preparing effect evidence…",
-        "openai/toolInvocation/invoked": "Effect evidence ready.",
+        "openai/toolInvocation/invoking": "正在准备 Skill 效果证据…",
+        "openai/toolInvocation/invoked": "Skill 效果证据已就绪。",
       },
     },
     async ({ projectRoot, receipt }) => {
       try {
         const canonicalProjectRoot = await resolveProjectRoot(projectRoot);
         if (receipt && receipt.projectRoot !== canonicalProjectRoot)
-          throw new Error("receipt projectRoot does not match the selected project");
+          throw new Error("效果回执的 projectRoot 与当前项目不一致");
         const result = { projectRoot: canonicalProjectRoot, receipt };
         return { structuredContent: result, content: [{ type: "text", text: receiptText(receipt) }] };
       } catch (error) {
@@ -219,12 +219,12 @@ export async function createAgentProductServer(): Promise<McpServer> {
 async function run(): Promise<void> {
   const server = await createAgentProductServer();
   await server.connect(new StdioServerTransport());
-  console.error("Agent Product OS MCP server running via stdio");
+  console.error("Agent Product OS MCP Server 已通过 stdio 启动");
 }
 
 const entryPoint = process.argv[1] ? resolve(process.argv[1]) : "";
 if (entryPoint === fileURLToPath(import.meta.url))
   run().catch((error: unknown) => {
-    console.error(`Agent Product OS MCP server failed: ${readableError(error)}`);
+    console.error(`Agent Product OS MCP Server 启动失败：${readableError(error)}`);
     process.exit(1);
   });

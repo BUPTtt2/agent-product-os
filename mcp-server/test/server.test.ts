@@ -26,3 +26,10 @@ test("MCP surface exposes bounded tools with truthful annotations", () => {
     assert.equal(tool.annotations.openWorldHint, false);
   }
 });
+
+test("MCP surface uses Chinese user-facing copy", () => {
+  for (const tool of effectToolDefinitions) {
+    assert.match(tool.title, /[\u4e00-\u9fff]/);
+    assert.match(tool.description, /[\u4e00-\u9fff]/);
+  }
+});

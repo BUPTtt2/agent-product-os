@@ -1,4 +1,4 @@
-<main id="agent-product-effect" aria-live="polite">
+<main id="agent-product-effect" lang="zh-CN" aria-live="polite">
   <style>
     :root { color-scheme: light dark; }
     * { box-sizing: border-box; }
@@ -7,7 +7,9 @@
     header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
     h1 { margin: 0; font: 650 18px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: -.035em; }
     .subtitle { margin-top: 5px; color: var(--muted); font-size: 12px; }
-    .activation { flex: none; padding: 5px 8px; border: 1px solid currentColor; font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; }
+    .header-actions { display: flex; align-items: center; gap: 9px; }
+    .locale { min-height: 28px; padding: 3px 25px 3px 8px; border: 1px solid var(--line); border-radius: 0; background: var(--paper); color: inherit; font: 600 11px/1.2 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .activation { flex: none; padding: 5px 8px; border: 1px solid currentColor; font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; }
     .activation[data-state="DIRECT"] { color: var(--direct); }
     .activation[data-state="INFERRED"] { color: var(--inferred); }
     .activation[data-state="NOT_OBSERVED"] { color: var(--unknown); }
@@ -28,11 +30,11 @@
     .blockers { margin-top: 16px; }
     .blockers li::before { background: var(--danger); }
     .meta { margin-top: 13px; color: var(--muted); font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
-    button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--direct); outline-offset: 3px; }
+    button:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--direct); outline-offset: 3px; }
     @media (max-width: 620px) {
       #agent-product-effect { padding: 14px; }
       header, .body { grid-template-columns: 1fr; display: grid; }
-      .activation { justify-self: start; }
+      .header-actions { justify-self: start; }
       .rail { grid-template-columns: 1fr; }
       .rail section { min-height: 0; border-right: 0; border-bottom: 1px solid var(--line); }
       .rail section:last-child { border-bottom: 0; }
@@ -42,23 +44,55 @@
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
   </style>
   <header>
-    <div><h1>Agent Product OS</h1><div class="subtitle">Effect evidence, not activity telemetry</div></div>
-    <div class="activation" data-state="NOT_OBSERVED">NOT_OBSERVED</div>
+    <div><h1>Agent Product OS</h1><div class="subtitle" data-i18n="subtitle">效果证据，不是活动统计</div></div>
+    <div class="header-actions">
+      <select class="locale" data-control="locale" aria-label="界面语言">
+        <option value="zh-CN">中文</option>
+        <option value="en">English</option>
+      </select>
+      <div class="activation" data-state="NOT_OBSERVED">未观察到</div>
+    </div>
   </header>
-  <div class="rail" aria-label="Skill effect evidence chain">
-    <section><div class="rail-label">Activation</div><div class="rail-value" data-field="activation">Not observed</div><div class="rail-detail" data-field="skillVersion">No receipt</div></section>
-    <section><div class="rail-label">Decision</div><div class="rail-value" data-field="route">Unknown route</div><div class="rail-detail" data-field="mode">Unknown mode</div></section>
-    <section><div class="rail-label">Gate</div><div class="rail-value" data-field="gate">Unknown</div><div class="rail-detail" data-field="reviews">Reviews 0/0</div></section>
-    <section><div class="rail-label">Next action</div><div class="rail-value" data-field="nextAction">Record a verified Effect Receipt</div><div class="rail-detail">Shortest evidence-backed step</div></section>
+  <div class="rail" aria-label="Skill 效果证据链">
+    <section><div class="rail-label" data-i18n="activationLabel">使用情况</div><div class="rail-value" data-field="activation">未观察到</div><div class="rail-detail" data-field="skillVersion">暂无效果回执</div></section>
+    <section><div class="rail-label" data-i18n="decisionLabel">决策</div><div class="rail-value" data-field="route">未知路由</div><div class="rail-detail" data-field="mode">未知模式</div></section>
+    <section><div class="rail-label" data-i18n="gateLabel">阶段门禁</div><div class="rail-value" data-field="gate">未知</div><div class="rail-detail" data-field="reviews">审查 0/0</div></section>
+    <section><div class="rail-label" data-i18n="nextLabel">下一步</div><div class="rail-value" data-field="nextAction">记录一条已验证的效果回执</div><div class="rail-detail" data-i18n="shortestStep">最短的证据闭环步骤</div></section>
   </div>
   <div class="body">
-    <section><h2>Decisions changed</h2><ul data-list="decisions"><li class="empty">No attributed decision changes</li></ul></section>
-    <section><h2>Evidence and artifacts</h2><ul data-list="evidence"><li class="empty">No locatable evidence</li></ul><div class="blockers"><h2>Blockers</h2><ul data-list="blockers"><li class="empty">No recorded blockers</li></ul></div></section>
+    <section><h2 data-i18n="decisionsTitle">被 Skill 改变的决策</h2><ul data-list="decisions"><li class="empty">暂无可归因的决策变化</li></ul></section>
+    <section><h2 data-i18n="evidenceTitle">证据与产物</h2><ul data-list="evidence"><li class="empty">暂无可定位证据</li></ul><div class="blockers"><h2 data-i18n="blockersTitle">阻塞项</h2><ul data-list="blockers"><li class="empty">暂无已记录阻塞项</li></ul></div></section>
   </div>
-  <div class="meta" data-field="meta">No Effect Receipt was observed. This is not evidence of zero effect.</div>
+  <div class="meta" data-field="meta">尚未观察到效果回执；这不等于 Skill 没有效果。</div>
   <script>
     (() => {
       const root = document.getElementById("agent-product-effect");
+      const localeControl = root.querySelector('[data-control="locale"]');
+      const localeKey = "agent-product-os-locale";
+      const messages = {
+        "zh-CN": {
+          subtitle: "效果证据，不是活动统计", localeLabel: "界面语言", chainLabel: "Skill 效果证据链",
+          activationLabel: "使用情况", decisionLabel: "决策", gateLabel: "阶段门禁", nextLabel: "下一步", shortestStep: "最短的证据闭环步骤",
+          decisionsTitle: "被 Skill 改变的决策", evidenceTitle: "证据与产物", blockersTitle: "阻塞项",
+          direct: "直接使用", inferred: "间接影响", notObserved: "未观察到", noReceipt: "暂无效果回执",
+          unknownRoute: "未知路由", unknownMode: "未知模式", unknown: "未知", reviews: "审查", recordReceipt: "记录一条已验证的效果回执",
+          noDecisions: "暂无可归因的决策变化", noEvidence: "暂无可定位证据", noBlockers: "暂无已记录阻塞项",
+          noEffect: "尚未观察到效果回执；这不等于 Skill 没有效果。"
+        },
+        en: {
+          subtitle: "Effect evidence, not activity telemetry", localeLabel: "Interface language", chainLabel: "Skill effect evidence chain",
+          activationLabel: "Activation", decisionLabel: "Decision", gateLabel: "Gate", nextLabel: "Next action", shortestStep: "Shortest evidence-backed step",
+          decisionsTitle: "Decisions changed", evidenceTitle: "Evidence and artifacts", blockersTitle: "Blockers",
+          direct: "Directly observed", inferred: "Method influence", notObserved: "Not observed", noReceipt: "No receipt",
+          unknownRoute: "Unknown route", unknownMode: "Unknown mode", unknown: "Unknown", reviews: "Reviews", recordReceipt: "Record a verified Effect Receipt",
+          noDecisions: "No attributed decision changes", noEvidence: "No locatable evidence", noBlockers: "No recorded blockers",
+          noEffect: "No Effect Receipt was observed. This is not evidence of zero effect."
+        }
+      };
+      let payload = null;
+      let locale = "zh-CN";
+      try { locale = localStorage.getItem(localeKey) === "en" ? "en" : "zh-CN"; } catch {}
+      const t = (key) => messages[locale][key];
       const text = (selector, value) => { const node = root.querySelector(selector); if (node) node.textContent = value; };
       const fill = (name, values, empty) => {
         const list = root.querySelector(`[data-list="${name}"]`);
@@ -72,30 +106,47 @@
           list.append(item);
         }
       };
-      const render = (payload) => {
+      const render = (nextPayload = payload) => {
+        payload = nextPayload;
         const receipt = payload?.receipt;
         const activation = receipt?.activation ?? "NOT_OBSERVED";
         const activationNode = root.querySelector(".activation");
         activationNode.dataset.state = activation;
-        activationNode.textContent = activation;
-        text('[data-field="activation"]', activation === "DIRECT" ? "Directly observed" : activation === "INFERRED" ? "Method influence" : "Not observed");
-        text('[data-field="skillVersion"]', receipt ? `Skill ${receipt.skillVersion}` : "No receipt");
-        text('[data-field="route"]', receipt?.route ?? "Unknown route");
-        text('[data-field="mode"]', receipt?.mode ?? "Unknown mode");
-        text('[data-field="gate"]', receipt ? `${receipt.gateBefore} → ${receipt.gateAfter}` : "Unknown");
-        text('[data-field="reviews"]', `Reviews ${receipt?.reviewsUsed ?? 0}/${receipt?.reviewBudget ?? 0}`);
-        text('[data-field="nextAction"]', receipt?.nextAction ?? "Record a verified Effect Receipt");
-        fill("decisions", receipt?.decisionsChanged, "No attributed decision changes");
-        fill("evidence", receipt ? [...receipt.artifacts, ...receipt.evidence] : [], "No locatable evidence");
-        fill("blockers", receipt?.blockers, "No recorded blockers");
-        text('[data-field="meta"]', receipt ? `${receipt.recordedAt} · ${payload.projectRoot}` : "No Effect Receipt was observed. This is not evidence of zero effect.");
+        const activationText = activation === "DIRECT" ? t("direct") : activation === "INFERRED" ? t("inferred") : t("notObserved");
+        activationNode.textContent = activationText;
+        text('[data-field="activation"]', activationText);
+        text('[data-field="skillVersion"]', receipt ? `Skill ${receipt.skillVersion}` : t("noReceipt"));
+        text('[data-field="route"]', receipt?.route ?? t("unknownRoute"));
+        text('[data-field="mode"]', receipt?.mode ?? t("unknownMode"));
+        text('[data-field="gate"]', receipt ? `${receipt.gateBefore} → ${receipt.gateAfter}` : t("unknown"));
+        text('[data-field="reviews"]', `${t("reviews")} ${receipt?.reviewsUsed ?? 0}/${receipt?.reviewBudget ?? 0}`);
+        text('[data-field="nextAction"]', receipt?.nextAction ?? t("recordReceipt"));
+        fill("decisions", receipt?.decisionsChanged, t("noDecisions"));
+        fill("evidence", receipt ? [...receipt.artifacts, ...receipt.evidence] : [], t("noEvidence"));
+        fill("blockers", receipt?.blockers, t("noBlockers"));
+        text('[data-field="meta"]', receipt ? `${receipt.recordedAt} · ${payload.projectRoot}` : t("noEffect"));
       };
+      const applyLocale = (nextLocale) => {
+        locale = nextLocale === "en" ? "en" : "zh-CN";
+        root.lang = locale;
+        document.documentElement.lang = locale;
+        localeControl.value = locale;
+        localeControl.setAttribute("aria-label", t("localeLabel"));
+        root.querySelector(".rail").setAttribute("aria-label", t("chainLabel"));
+        for (const node of root.querySelectorAll("[data-i18n]")) node.textContent = t(node.dataset.i18n);
+        render();
+      };
+      localeControl.addEventListener("change", () => {
+        try { localStorage.setItem(localeKey, localeControl.value); } catch {}
+        applyLocale(localeControl.value);
+      });
       window.addEventListener("message", (event) => {
         if (event.source !== window.parent) return;
         const message = event.data;
         if (!message || message.jsonrpc !== "2.0") return;
         if (message.method === "ui/notifications/tool-result") render(message.params?.structuredContent);
       }, { passive: true });
+      applyLocale(locale);
       if (window.openai?.toolOutput) render(window.openai.toolOutput);
     })();
   </script>

@@ -50,6 +50,8 @@ Skill 不会把每个问题都扩展成完整生命周期：
 
 插件会先调用 `agent_product_get_effect`，再调用 `agent_product_render_dashboard`。没有回执时显示 `NOT_OBSERVED`，不会猜测 Skill 已经使用，也不会把“没观察到”解释为“没有效果”。
 
+效果面板默认使用中文，右上角可切换为 English；语言选择只保存在当前浏览器本地。
+
 ## 安装 Router Skill
 
 ```bash

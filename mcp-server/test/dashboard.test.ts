@@ -14,3 +14,15 @@ test("dashboard declares evidence states and accessible behavior", async () => {
   assert.match(html, /@media \(max-width:/);
   assert.doesNotMatch(html, /https?:\/\//);
 });
+
+test("dashboard defaults to Chinese and offers a persisted English option", async () => {
+  const html = await readFile(dashboardPath, "utf8");
+
+  assert.match(html, /lang="zh-CN"/);
+  assert.match(html, /<option value="zh-CN">中文<\/option>/);
+  assert.match(html, /<option value="en">English<\/option>/);
+  assert.match(html, /效果证据，不是活动统计/);
+  assert.match(html, /localStorage\.setItem/);
+  assert.match(html, /agent-product-os-locale/);
+  assert.match(html, /document\.documentElement\.lang/);
+});

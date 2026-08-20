@@ -7,8 +7,8 @@ import test from "node:test";
 import { resolveProjectRoot, resolveReceiptPath } from "../src/project-boundary.js";
 
 test("project boundary rejects filesystem root and user home", async () => {
-  await assert.rejects(() => resolveProjectRoot("/"), /protected project root/);
-  await assert.rejects(() => resolveProjectRoot(homedir()), /protected project root/);
+  await assert.rejects(() => resolveProjectRoot("/"), /受保护的项目根目录/);
+  await assert.rejects(() => resolveProjectRoot(homedir()), /受保护的项目根目录/);
 });
 
 test("project boundary rejects symbolic links", async () => {
@@ -18,7 +18,7 @@ test("project boundary rejects symbolic links", async () => {
   await mkdir(target);
   await symlink(target, linked);
 
-  await assert.rejects(() => resolveProjectRoot(linked), /symbolic link/);
+  await assert.rejects(() => resolveProjectRoot(linked), /符号链接/);
 });
 
 test("receipt path stays below the selected project", async () => {
@@ -28,6 +28,6 @@ test("receipt path stays below the selected project", async () => {
   assert.equal(path, join(projectRoot, ".agent-product-os", "receipts", "receipt-01.json"));
   await assert.rejects(
     () => resolveReceiptPath(projectRoot, "../../outside"),
-    /invalid receipt ID/,
+    /无效的效果回执 ID/,
   );
 });

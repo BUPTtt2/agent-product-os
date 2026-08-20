@@ -13,18 +13,18 @@ function isInside(parent: string, candidate: string): boolean {
 
 export async function resolveProjectRoot(projectRoot: string): Promise<string> {
   if (!isAbsolute(projectRoot))
-    throw new Error("projectRoot must be an absolute path");
+    throw new Error("projectRoot 必须是绝对路径");
 
   const requested = resolve(projectRoot);
   const requestedStat = await lstat(requested).catch(() => null);
   if (requestedStat?.isSymbolicLink())
-    throw new Error("projectRoot must not be a symbolic link");
+    throw new Error("projectRoot 不能是符号链接");
   if (!requestedStat?.isDirectory())
-    throw new Error("projectRoot must be an existing directory");
+    throw new Error("projectRoot 必须是已存在的目录");
 
   const canonical = await realpath(requested);
   if (canonical === "/" || canonical === resolve(homedir()) || isInside(pluginRoot, canonical))
-    throw new Error("protected project root");
+    throw new Error("不允许使用受保护的项目根目录");
 
   return requested;
 }
@@ -36,13 +36,13 @@ async function ensureReceiptDirectory(projectRoot: string): Promise<string> {
   const stateDirectoryStat = await lstat(stateDirectory);
   const directoryStat = await lstat(directory);
   if (!stateDirectoryStat.isDirectory() || stateDirectoryStat.isSymbolicLink())
-    throw new Error("state directory must be a regular directory");
+    throw new Error("状态目录必须是普通目录");
   if (!directoryStat.isDirectory() || directoryStat.isSymbolicLink())
-    throw new Error("receipt directory must be a regular directory");
+    throw new Error("效果回执目录必须是普通目录");
   const canonicalRoot = await realpath(projectRoot);
   const canonicalDirectory = await realpath(directory);
   if (!isInside(canonicalRoot, canonicalDirectory))
-    throw new Error("receipt directory resolves outside projectRoot");
+    throw new Error("效果回执目录不能位于 projectRoot 之外");
   return directory;
 }
 
@@ -52,11 +52,11 @@ export async function resolveReceiptDirectory(projectRoot: string): Promise<stri
 
 export async function resolveReceiptPath(projectRoot: string, receiptId: string): Promise<string> {
   if (!receiptIdPattern.test(receiptId))
-    throw new Error("invalid receipt ID");
+    throw new Error("无效的效果回执 ID");
   const canonicalRoot = await resolveProjectRoot(projectRoot);
   const directory = await ensureReceiptDirectory(canonicalRoot);
   const candidate = join(directory, `${receiptId}.json`);
   if (!isInside(directory, candidate))
-    throw new Error("receipt path resolves outside projectRoot");
+    throw new Error("效果回执路径不能位于 projectRoot 之外");
   return candidate;
 }

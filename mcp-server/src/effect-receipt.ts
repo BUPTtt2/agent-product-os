@@ -31,7 +31,7 @@ export const EffectReceiptSchema = z.object({
     context.addIssue({
       code: "custom",
       path: ["reviewsUsed"],
-      message: "reviewsUsed cannot exceed reviewBudget",
+      message: "reviewsUsed 不能超过 reviewBudget",
     });
   }
 });
@@ -60,7 +60,7 @@ function serialize(receipt: EffectReceipt): string {
 async function readReceipt(path: string): Promise<EffectReceipt> {
   const stat = await lstat(path);
   if (!stat.isFile() || stat.isSymbolicLink())
-    throw new Error(`receipt is not a regular file: ${path}`);
+    throw new Error(`效果回执不是普通文件：${path}`);
   return EffectReceiptSchema.parse(JSON.parse(await readFile(path, "utf8")));
 }
 
@@ -68,7 +68,7 @@ export async function recordEffect(input: unknown): Promise<RecordEffectResult> 
   const receipt = EffectReceiptSchema.parse(input);
   const canonicalRoot = await resolveProjectRoot(receipt.projectRoot);
   if (canonicalRoot !== receipt.projectRoot)
-    throw new Error("receipt projectRoot must be canonical");
+    throw new Error("效果回执的 projectRoot 必须是规范绝对路径");
 
   const path = await resolveReceiptPath(canonicalRoot, receipt.receiptId);
   const content = serialize(receipt);
@@ -89,7 +89,7 @@ export async function recordEffect(input: unknown): Promise<RecordEffectResult> 
 
   const existing = await readReceipt(path);
   if (serialize(existing) !== content)
-    throw new Error(`receipt ${receipt.receiptId} already exists with different content`);
+    throw new Error(`效果回执 ${receipt.receiptId} 已存在且内容不同`);
   return { status: "unchanged", path, receipt: existing };
 }
 

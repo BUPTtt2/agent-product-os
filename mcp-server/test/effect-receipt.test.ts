@@ -52,7 +52,7 @@ test("recording the same receipt is idempotent and conflicting reuse is rejected
 
   await assert.rejects(
     () => recordEffect({ ...receipt, nextAction: "冲突内容" }),
-    /already exists with different content/,
+    /已存在且内容不同/,
   );
 
   const persisted = JSON.parse(await readFile(first.path, "utf8"));
