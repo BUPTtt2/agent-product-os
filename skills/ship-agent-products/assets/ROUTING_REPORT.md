@@ -1,5 +1,12 @@
 # Agent Product Routing Report
 
+## Work Mode
+
+- Mode：QUICK / SLICE / AUDIT
+- 共享执行预算：耗时 / 实现单元 / 子 Agent / 审查 / 修复 / 范围变化
+- 范围理由：
+- 深度要求：默认 / 深入
+
 ## 路由结论
 
 - 工作模式：学习 / 设计 / 实现 / 审计 / 发布 / 恢复 / 排障

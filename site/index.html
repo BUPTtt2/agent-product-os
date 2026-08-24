@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Agent Product OS: 从真实问题到生产学习的证据门禁式 Agent 产品开发系统。">
+  <title>Agent Product OS | 从问题到生产证据</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Agent Product OS 首页">
+      <span class="brand-mark" aria-hidden="true">AP</span>
+      <span>Agent Product OS</span>
+    </a>
+    <nav aria-label="主要导航">
+      <a href="#lifecycle">生命周期</a>
+      <a href="#continuity">连续使用</a>
+      <a href="#start">开始使用</a>
+      <a class="nav-source" href="../README.md">查看源码说明</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow">Evidence-gated Agent product delivery</p>
+        <h1>别让 Agent 产品停在一份好文档。</h1>
+        <p class="hero-lead">这套 Skill 让 Codex 找到当前最早的真实缺口，完成一个可验证交付，再进入下一 Gate。</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#lifecycle">查看工作方式</a>
+          <a class="button secondary" href="#start">直接开始</a>
+        </div>
+      </div>
+      <div class="hero-map" aria-label="设计、实现和证据之间的关系">
+        <div class="map-axis axis-design">
+          <span>设计</span>
+          <strong>DOCUMENTED</strong>
+          <small>需求、边界、Contract</small>
+        </div>
+        <div class="map-connector" aria-hidden="true"></div>
+        <div class="map-axis axis-runtime">
+          <span>运行</span>
+          <strong>RUNTIME_VERIFIED</strong>
+          <small>代码、集成、Trace、Eval</small>
+        </div>
+        <div class="map-connector" aria-hidden="true"></div>
+        <div class="map-axis axis-outcome">
+          <span>结果</span>
+          <strong>PRODUCTION_PROVEN</strong>
+          <small>用户结果、生产学习</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="problem-section" id="why">
+      <div class="section-heading">
+        <h2>它修正三种常见错觉</h2>
+        <p>状态文档、代码存在和接口成功，都不是完整业务闭环的同义词。</p>
+      </div>
+      <div class="problem-ledger">
+        <article>
+          <span class="ledger-key">文档错觉</span>
+          <h3>设计完整，不等于已经实现</h3>
+          <p>每项 Capability 都必须分别记录设计、源码、集成、运行、用户和生产证据。</p>
+        </article>
+        <article>
+          <span class="ledger-key">流程错觉</span>
+          <h3>生命周期，不等于从头走一遍</h3>
+          <p>Skill 从最早的成熟度差距开始，只加载当前 Route 需要的知识与模板。</p>
+        </article>
+        <article>
+          <span class="ledger-key">协作错觉</span>
+          <h3>多 Agent，不等于更专业</h3>
+          <p>只有权限、Context、独立验证或并行所有权形成结构性边界时，才进入 Multi-Agent。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="lifecycle-section" id="lifecycle">
+      <div class="section-heading compact">
+        <h2>一条轨道，十个可验证决策</h2>
+        <p>选择任一 Route，查看它解决的决定、产物和进入下一阶段所需的证据。</p>
+      </div>
+      <div class="lifecycle-workbench">
+        <div class="stage-rail" role="group" aria-label="Agent 产品生命周期 Route">
+          <button type="button" data-stage="problem" aria-pressed="true"><span>验证问题</span><small>Problem Brief</small></button>
+          <button type="button" data-stage="capability" aria-pressed="false"><span>定义能力</span><small>Capability Boundary</small></button>
+          <button type="button" data-stage="experience" aria-pressed="false"><span>设计体验</span><small>Experience State Map</small></button>
+          <button type="button" data-stage="agent" aria-pressed="false"><span>设计 Agent</span><small>Agent Contract</small></button>
+          <button type="button" data-stage="tool" aria-pressed="false"><span>设计 Tool</span><small>Tool Contract</small></button>
+          <button type="button" data-stage="multi" aria-pressed="false"><span>判断 Multi-Agent</span><small>Multi-Agent Decision</small></button>
+          <button type="button" data-stage="implement" aria-pressed="false"><span>实现闭环</span><small>Implementation Coverage</small></button>
+          <button type="button" data-stage="eval" aria-pressed="false"><span>建立 Eval</span><small>Eval Plan</small></button>
+          <button type="button" data-stage="release" aria-pressed="false"><span>发布运营</span><small>Release Gate</small></button>
+          <button type="button" data-stage="debug" aria-pressed="false"><span>故障回流</span><small>Failure Record</small></button>
+        </div>
+        <article class="stage-detail" aria-live="polite">
+          <p class="stage-route" id="stage-route">validate-problem</p>
+          <h3 id="stage-title">这个问题真的值得用 AI 解决吗？</h3>
+          <p class="stage-question" id="stage-question">先确认目标用户、任务、当前替代方案、损失和最便宜的证伪方法。</p>
+          <dl>
+            <div><dt>本阶段产物</dt><dd id="stage-artifact">Problem Brief</dd></div>
+            <div><dt>证据 Gate</dt><dd id="stage-gate">Problem-Solution Fit</dd></div>
+            <div><dt>不会提前做</dt><dd id="stage-deferred">Agent 架构与实现</dd></div>
+          </dl>
+          <a id="stage-link" href="../01-product/01-problem-discovery.md">打开详细方法</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="modes-section" id="modes">
+      <div class="section-heading">
+        <h2>任务大小和分析深度分开控制</h2>
+        <p>Mode 决定工作范围，不限制专业深度。一个局部 Tool Contract 仍然可以设计得非常深入。</p>
+      </div>
+      <div class="mode-spectrum">
+        <article><strong>QUICK</strong><h3>一个局部判断</h3><p>回答问题或完成小决定，不初始化项目状态。</p></article>
+        <article><strong>SLICE</strong><h3>一个交付切片</h3><p>在共享预算内深入完成一个 Contract、实现或 Eval。</p></article>
+        <article><strong>AUDIT</strong><h3>接手与高风险动作</h3><p>先核对源码、运行、权限和当前证据，再行动。</p></article>
+      </div>
+    </section>
+
+    <section class="continuity-section" id="continuity">
+      <div class="continuity-copy">
+        <h2>Skill 负责方法，项目文件负责记忆，运行证据负责事实。</h2>
+        <p>新对话不会依赖聊天记录猜项目状态。它从项目里的规则和状态恢复，再重新核验易变事实。</p>
+        <a href="../skills/ship-agent-products/references/continuity-and-scope.md">查看连续性 Contract</a>
+      </div>
+      <div class="authority-stack" aria-label="项目连续性的三层权威">
+        <article><span>方法层</span><strong>ship-agent-products</strong><p>路由、Gate、模板与风险判断。</p></article>
+        <article><span>项目层</span><strong>AGENTS.md + PROJECT_STATE.md</strong><p>当前目标、决定、成熟度和下一动作。</p></article>
+        <article><span>事实层</span><strong>Code + Trace + Eval + Outcome</strong><p>每次新对话重新检查的当前证据。</p></article>
+      </div>
+    </section>
+
+    <section class="artifacts-section" id="artifacts">
+      <div class="section-heading compact">
+        <h2>每次工作都落到一个可复核产物</h2>
+        <p>不是为了多写文档，而是让决定、实现和证据拥有清晰权威。</p>
+      </div>
+      <div class="artifact-groups">
+        <article>
+          <h3>产品决定</h3>
+          <p>Problem Brief</p><p>Capability Boundary</p><p>Experience State Map</p>
+        </article>
+        <article>
+          <h3>Agent 工程</h3>
+          <p>Agent Contract</p><p>Tool Contract</p><p>Multi-Agent Decision</p><p>Handoff Contract</p>
+        </article>
+        <article>
+          <h3>交付证据</h3>
+          <p>Implementation Coverage</p><p>Eval Plan</p><p>Release Gate</p><p>Failure Record</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="start-section" id="start">
+      <div class="section-heading">
+        <h2>按你的当前状态开始</h2>
+        <p>显式调用最可靠。长期项目再启用 Project Pin，小任务不需要持久化整套生命周期。</p>
+      </div>
+      <div class="entry-paths">
+        <article>
+          <h3>只有一个痛点</h3>
+          <p>让 Skill 先验证用户、任务、损失和 AI 必要性。</p>
+          <code>使用 $ship-agent-products，把这个痛点转成下一项可验证的产品决定。</code>
+        </article>
+        <article>
+          <h3>接手已有项目</h3>
+          <p>先审计文档、源码、集成和运行，不接受状态文件自证。</p>
+          <code>使用 $ship-agent-products，从真实实现和当前证据恢复这个 Agent 项目。</code>
+        </article>
+        <article>
+          <h3>只做一个设计</h3>
+          <p>明确使用 SLICE，不把局部问题扩成全生命周期工程。</p>
+          <code>使用 $ship-agent-products，深入设计这个 Tool Contract，只处理当前 Route。</code>
+        </article>
+      </div>
+      <div class="command-block">
+        <div>
+          <span>安装 Skill</span>
+          <code id="install-command">npx skills add BUPTtt2/agent-product-os -g -y --copy -a codex -s ship-agent-products</code>
+        </div>
+        <button type="button" class="copy-button" data-copy="install-command">复制命令</button>
+      </div>
+    </section>
+
+    <section class="security-section" id="security">
+      <div>
+        <h2>默认没有外部写权限，文件边界失败关闭。</h2>
+        <p>当前 Plugin 只包含 Skill、模板、Validator 和 Eval Harness，不包含 MCP、App、Hook、认证或生产写入能力。</p>
+      </div>
+      <div class="security-rules">
+        <p><strong>资源根固定</strong><span>只使用宿主当前选择的 SKILL.md，不扫描 Home 寻找同名副本。</span></p>
+        <p><strong>项目写入受限</strong><span>拒绝符号链接、非普通文件和受保护的项目根。</span></p>
+        <p><strong>证据路径受限</strong><span>Validator 不读取项目根外的本地 Markdown 或 Evidence。</span></p>
+        <p><strong>高风险动作单列</strong><span>真实数据、外部消息、生产写入和不可逆动作必须另行授权。</span></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Agent Product OS</p>
+    <div><a href="../README.md">README</a><a href="../skills/ship-agent-products/SKILL.md">Skill Contract</a><a href="../CONTRIBUTING.md">Contributing</a></div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

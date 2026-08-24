@@ -1,0 +1,25 @@
+{
+  "name": "agent-product-os-mcp-server",
+  "version": "0.6.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "npm run type-check && esbuild src/server.ts --bundle --minify-whitespace --platform=node --format=esm --target=node20 --outfile=dist/server.js && node scripts/normalize-bundle.mjs && node scripts/copy-assets.mjs",
+    "test": "node --import tsx --test test/*.test.ts",
+    "type-check": "tsc -p tsconfig.json --noEmit"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.30.0",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "25.0.10",
+    "esbuild": "^0.28.2",
+    "tsx": "4.23.12",
+    "typescript": "7.0.2"
+  }
+}

@@ -259,6 +259,39 @@ class ValidatorTests(unittest.TestCase):
 
         self.assertIn("DOC_LOCAL_LINK_MISSING", self.codes(report))
 
+    def test_directory_scan_rejects_linked_markdown(self):
+        project = self.root / "project"
+        project.mkdir()
+        external = self.write("outside/PROJECT_STATE.md", complete_project_state())
+        (project / "PROJECT_STATE.md").symlink_to(external)
+
+        with self.assertRaisesRegex(validator.ValidationInputError, "symbolic link"):
+            validator.validate_path(project)
+
+    def test_explicit_linked_markdown_target_is_rejected(self):
+        external = self.write("outside/PROJECT_STATE.md", complete_project_state())
+        linked = self.root / "linked-state.md"
+        linked.symlink_to(external)
+
+        with self.assertRaisesRegex(validator.ValidationInputError, "symbolic link"):
+            validator.validate_path(linked)
+
+    def test_local_markdown_link_outside_validation_root_is_rejected(self):
+        project = self.root / "project"
+        project.mkdir()
+        self.write("outside.md", "# outside\n")
+        (project / "PROJECT_STATE.md").write_text(
+            complete_project_state().replace(
+                "docs/requirements.md",
+                "[requirements](../outside.md)",
+            ),
+            encoding="utf-8",
+        )
+
+        report = validator.validate_path(project)
+
+        self.assertIn("DOC_LOCAL_LINK_OUTSIDE_TARGET", self.codes(report))
+
     def test_release_gate_reports_missing_local_contract_evidence(self):
         self.write(
             "release-gate.md",
@@ -291,6 +324,24 @@ class ValidatorTests(unittest.TestCase):
         report = validator.validate_path(self.root / "release-gate.md")
 
         self.assertNotIn("RELEASE_EVIDENCE_PATH_MISSING", self.codes(report))
+
+    def test_release_gate_rejects_evidence_outside_validation_root(self):
+        project = self.root / "project"
+        project.mkdir()
+        self.write("outside-agent-contract.md", "# Agent Contract\n")
+        (project / "release-gate.md").write_text(
+            """# Release Gate
+## Evidence Checklist
+| Gate | 结论 | 当前证据 | 证据时间 | Owner |
+|---|---|---|---|---|
+| Agent Contract | PASS | ../outside-agent-contract.md | 2026-08-14 | platform |
+""",
+            encoding="utf-8",
+        )
+
+        report = validator.validate_path(project)
+
+        self.assertIn("RELEASE_EVIDENCE_OUTSIDE_TARGET", self.codes(report))
 
     def test_multi_agent_requires_catalog_and_handoff(self):
         self.write(

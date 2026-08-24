@@ -1,7 +1,7 @@
 {
   "name": "agent-product-os",
-  "version": "0.3.0",
-  "description": "Evidence-gated lifecycle delivery system for Agent products, from problem validation through production learning.",
+  "version": "0.6.0+codex.20260824093745",
+  "description": "\u4ee5\u5171\u4eab\u6267\u884c\u9884\u7b97\u63a8\u8fdb Agent \u4ea7\u54c1\u7684\u5355\u4e2a\u53ef\u9a8c\u8bc1\u4ea4\u4ed8\u5207\u7247\u3002",
   "author": {
     "name": "BUPTtt2",
     "url": "https://github.com/BUPTtt2"
@@ -17,20 +17,29 @@
     "codex-skill"
   ],
   "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Agent Product OS",
-    "shortDescription": "Ship Agent products with evidence-gated lifecycle decisions.",
-    "longDescription": "Route Agent product work from problem discovery through capability, experience, Agent and Tool design, implementation maturity, Eval, release, operations, and failure recovery without treating documents or model claims as working product evidence.",
+    "shortDescription": "\u7528\u5171\u4eab\u9884\u7b97\u4ea4\u4ed8\u4e00\u4e2a\u53ef\u9a8c\u8bc1\u7684 Agent \u4ea7\u54c1\u5207\u7247\u3002",
+    "longDescription": "\u4e3a\u5177\u4f53 Agent \u4ea7\u54c1\u9009\u62e9\u4e00\u4e2a\u5f53\u524d\u7ed3\u679c\u3001\u4e00\u4e2a Route \u548c\u4e00\u4e2a\u8bc1\u636e Gate\uff1b\u4e0e\u8ba1\u5212\u3001TDD\u3001\u5b50 Agent \u548c\u4ee3\u7801\u8bc4\u5ba1\u5171\u4eab\u540c\u4e00\u6267\u884c\u9884\u7b97\uff0c\u8fbe\u5230\u505c\u6b62\u6761\u4ef6\u540e\u4ea4\u63a5\u4e0b\u4e00\u5207\u7247\uff0c\u907f\u514d\u4e00\u6b21\u4efb\u52a1\u541e\u6389\u6574\u4e2a\u751f\u547d\u5468\u671f\u3002",
     "developerName": "BUPTtt2",
     "category": "Engineering",
     "capabilities": [
-      "Lifecycle routing",
-      "Implementation maturity",
-      "Artifact validation",
-      "Multi-Agent necessity",
-      "Release evidence"
+      "\u5355\u5207\u7247\u751f\u547d\u5468\u671f\u8def\u7531",
+      "\u5171\u4eab\u6267\u884c\u9884\u7b97",
+      "\u9879\u76ee\u8fde\u7eed\u6027",
+      "\u5b9e\u73b0\u6210\u719f\u5ea6",
+      "\u4ea7\u7269\u6821\u9a8c",
+      "Skill Eval \u9a8c\u8bc1\u5668",
+      "\u6548\u679c\u9762\u677f",
+      "Multi-Agent \u5fc5\u8981\u6027\u5224\u65ad",
+      "\u53d1\u5e03\u8bc1\u636e"
     ],
     "websiteURL": "https://github.com/BUPTtt2/agent-product-os",
-    "defaultPrompt": "Use $ship-agent-products to identify the target delivery level, inspect implementation maturity, choose the earliest unresolved route, and produce the next evidence-gated delivery action."
+    "defaultPrompt": [
+      "\u628a\u8fd9\u4e2a AI \u75db\u70b9\u8f6c\u5316\u4e3a\u4e00\u4e2a\u6709\u8bc1\u636e\u95e8\u7981\u7684\u4ea7\u54c1\u51b3\u7b56\uff0c\u5b8c\u6210\u540e\u505c\u6b62\u3002",
+      "\u4ece\u771f\u5b9e\u5b9e\u73b0\u548c\u9879\u76ee\u72b6\u6001\u7ee7\u7eed\u4e00\u4e2a Agent \u4ea7\u54c1\u5207\u7247\uff0c\u4e0d\u81ea\u52a8\u8fdb\u5165\u4e0b\u4e00 Gate\u3002",
+      "\u5728\u5171\u4eab\u6267\u884c\u9884\u7b97\u5185\u6df1\u5165\u8bbe\u8ba1\u8fd9\u4e2a Agent \u6216 Multi-Agent \u7cfb\u7edf\u3002"
+    ]
   }
 }
