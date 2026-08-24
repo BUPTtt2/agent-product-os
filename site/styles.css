@@ -86,7 +86,7 @@ h1 { max-width: 760px; margin-bottom: 28px; font-size: clamp(48px, 6.4vw, 96px);
 .stage-detail dd { margin: 0; font-weight: 650; }
 .stage-detail a { align-self: flex-start; color: #a9c0ff; font-weight: 700; }
 
-.mode-spectrum { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.mode-spectrum { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
 .mode-spectrum article { padding: 30px 26px 34px; border-right: 1px solid var(--line); }
 .mode-spectrum article:last-child { border-right: 0; }
 .mode-spectrum strong { color: var(--blue); font: 720 13px/1 var(--mono); }

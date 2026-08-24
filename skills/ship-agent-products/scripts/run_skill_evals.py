@@ -16,7 +16,7 @@ from typing import Any
 
 
 SCHEMA_VERSION = "0.1"
-MODES = {"QUICK", "FOCUSED", "LIFECYCLE", "AUDIT"}
+MODES = {"QUICK", "SLICE", "AUDIT"}
 REQUIRED_SCENARIO_FIELDS = {
     "id",
     "category",

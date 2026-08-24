@@ -18,6 +18,7 @@ routing_text = (SKILL / "references" / "routing-table.md").read_text(encoding="u
 evidence_text = (SKILL / "references" / "evidence-and-gates.md").read_text(encoding="utf-8")
 output_text = (SKILL / "references" / "output-contract.md").read_text(encoding="utf-8")
 continuity_text = (SKILL / "references" / "continuity-and-scope.md").read_text(encoding="utf-8")
+compatibility_text = (SKILL / "references" / "superpowers-compatibility.md").read_text(encoding="utf-8")
 state_text = (SKILL / "assets" / "PROJECT_STATE.md").read_text(encoding="utf-8")
 report_text = (SKILL / "assets" / "ROUTING_REPORT.md").read_text(encoding="utf-8")
 openai_text = (SKILL / "agents" / "openai.yaml").read_text(encoding="utf-8")
@@ -72,9 +73,11 @@ require("Implementation Coverage" in skill_text, "SKILL.md must require implemen
 require("下一项交付动作" in output_text, "output contract must name the next delivery action")
 require("用户或外部责任动作" in output_text, "output contract must separate external responsibility")
 require(("文档" in routing_text or "documentation" in routing_text.casefold()) and "DOCUMENTED" in routing_text, "routing must prevent document-only stage skipping")
-for mode in ["QUICK", "FOCUSED", "LIFECYCLE", "AUDIT"]:
+for mode in ["QUICK", "SLICE", "AUDIT"]:
     require(mode in skill_text, f"SKILL.md missing work mode {mode}")
+require("FOCUSED" not in frontmatter and "LIFECYCLE" not in frontmatter, "legacy modes must not drive skill discovery")
 require("references/continuity-and-scope.md" in skill_text, "SKILL.md must link continuity and scope policy")
+require("references/superpowers-compatibility.md" in skill_text, "SKILL.md must link the Superpowers compatibility contract")
 require("当前 Route" in skill_text and "深入" in skill_text, "SKILL.md must support route-local depth")
 require("PROJECT_STATE.md" in skill_text and "AGENTS.md" in skill_text, "SKILL.md must define project continuity")
 require("scripts/init_agent_product_project.py" in skill_text, "SKILL.md must link project initializer")
@@ -99,16 +102,28 @@ require("-- \"/absolute/project-or-artifact-path\"" in skill_text, "Validator ex
 require("--pin -- \"/absolute/project-root\"" in (SKILL / "references" / "continuity-and-scope.md").read_text(encoding="utf-8"), "Initializer example must use an argv boundary")
 for review_contract in [
     "QUICK`: 0 reviews",
-    "FOCUSED`: at most 1 targeted review",
-    "LIFECYCLE`: 1 review at the current Gate",
-    "AUDIT`: 1 evidence review",
+    "SLICE`: at most 1 targeted review",
+    "AUDIT`: at most 1 review",
     "Do not repeat a passed review against unchanged evidence",
 ]:
     require(review_contract in continuity_text, f"missing review budget contract: {review_contract}")
-require(plugin_manifest["version"].split("+", 1)[0] == "0.5.0", "effect dashboard release must use plugin version 0.5.0")
+for integration in [
+    "superpowers:writing-plans",
+    "superpowers:subagent-driven-development",
+    "superpowers:test-driven-development",
+    "superpowers:requesting-code-review",
+    "superpowers:verification-before-completion",
+    "pristine",
+]:
+    require(integration in compatibility_text, f"missing compatibility rule for {integration}")
+require("one shared budget" in compatibility_text, "downstream skills must share one execution budget")
+require("does not create a new review unit" in compatibility_text, "plan steps must not multiply reviews")
+require("scripts/check_execution_budget.py" in skill_text, "SKILL.md must link the execution budget checker")
+require((SKILL / "assets" / "EXECUTION_BUDGET.json").is_file(), "execution budget policy is missing")
+require(plugin_manifest["version"].split("+", 1)[0] == "0.6.0", "bounded execution release must use plugin version 0.6.0")
 require(plugin_manifest.get("mcpServers") == "./.mcp.json", "plugin must package its local MCP server")
 require("效果面板" in plugin_manifest["interface"]["capabilities"], "plugin UI must advertise the localized effect dashboard")
-require("证据门禁" in plugin_manifest["interface"]["shortDescription"], "plugin UI must use Chinese by default")
+require(any("\u4e00" <= char <= "\u9fff" for char in plugin_manifest["interface"]["shortDescription"]), "plugin UI must use Chinese by default")
 require(all(any("\u4e00" <= char <= "\u9fff" for char in prompt) for prompt in plugin_manifest["interface"]["defaultPrompt"]), "default prompts must use Chinese")
 require("Effect Receipt" in skill_text, "Skill must define when to record effect attribution")
 print(f"PASS: {len(cases)} routing cases and skill contract validated")

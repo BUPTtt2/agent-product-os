@@ -76,7 +76,7 @@ Skill 开始读取项目证据，而不只生成文档：
 - inference；
 - unknown。
 
-当前 v0.4 已增加 `Implementation Coverage`、七级 Capability Maturity、QUICK / FOCUSED / LIFECYCLE / AUDIT 四档工作模式、Project Pin 和两个差异项目 Forward Eval。Live Eval Harness 将模型行为与静态 Contract 分开验证。
+v0.4 曾使用 QUICK / FOCUSED / LIFECYCLE / AUDIT 四档工作模式。v0.6 将生命周期降为项目状态，只保留 QUICK / SLICE / AUDIT，并新增与 Superpowers 共用的执行预算、停止条件和预算可视化，避免计划任务、子 Agent 与复审循环乘法膨胀。Live Eval Harness 继续将模型行为与静态 Contract 分开验证。
 
 成功标准：新对话不会把旧测试或旧部署结论冒充当前事实。
 

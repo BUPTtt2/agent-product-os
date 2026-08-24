@@ -6,7 +6,7 @@ Record what the selected Skill changed without claiming credit for ordinary engi
 
 ## When to record
 
-Record one receipt at the end of a concrete-project `FOCUSED`, `LIFECYCLE`, or `AUDIT` turn when the Skill materially selected a Route, changed a decision, produced or updated an artifact, changed a Gate, or enforced a safety boundary.
+Record one receipt at the end of a concrete-project `SLICE` or `AUDIT` turn when the Skill materially selected a Route, changed a decision, produced or updated an artifact, changed a Gate, or enforced a safety boundary.
 
 Do not record a receipt for `QUICK`, generic learning, unrelated CRUD, an answer-only turn with no material Agent-product decision, or a turn where project-local writes are outside authority.
 
@@ -22,7 +22,9 @@ Never promote `INFERRED` to `DIRECT` from similar wording, `PROJECT_STATE.md`, a
 
 ## Required content
 
-Use schema version `1.0`. Include a unique receipt ID, UTC timestamp, canonical absolute project root, selected Skill version, attribution, Work Mode, Route, Gate before and after, review budget and reviews used, decisions changed, artifacts, evidence, blockers, and one next action.
+Use schema version `1.1`. Include a unique receipt ID, UTC timestamp, canonical absolute project root, selected Skill version, attribution, Work Mode, Route, Gate before and after, review budget and reviews used, decisions changed, artifacts, evidence, blockers, and one next action. Also include `executionBudget`: elapsed/soft/hard minutes, implementation units, subagent budget/usage, repair budget/usage, scope changes, and the stop reason.
+
+Version `1.0` receipts remain readable for history. New work must use `1.1`; legacy `FOCUSED` and `LIFECYCLE` values are display-only history and cannot start a new unbounded execution mode.
 
 Engineering delivery belongs in `artifacts` or `evidence`; describe it as Skill-attributed only when the Skill changed the decision that produced it. A receipt can show `DIRECT` activation while the Gate remains `BLOCKED`.
 

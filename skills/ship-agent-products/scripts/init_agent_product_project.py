@@ -16,7 +16,7 @@ PIN_END = "<!-- agent-product-os:end -->"
 PIN_BLOCK = f"""{PIN_START}
 ## Agent Product OS
 
-For Agent product discovery, design, implementation, evaluation, release, operations, or recovery tasks, use `$ship-agent-products`. Read `PROJECT_STATE.md` first, recheck volatile evidence, and continue from the earliest unresolved Capability maturity gap. Use ordinary project workflows for unrelated questions, CRUD, and isolated bug fixes.
+For a concrete Agent product decision, bounded delivery slice, evidence Gate, resumption, or release/failure audit, use `$ship-agent-products`. Read `PROJECT_STATE.md`, select one outcome and one Route, and apply its shared execution budget. Do not invoke it for generic education, résumé or presentation writing, ordinary CRUD, isolated known bugs, or unrelated documentation. Never advance the next Gate in the same turn.
 {PIN_END}
 """
 

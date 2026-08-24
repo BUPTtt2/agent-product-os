@@ -4,7 +4,7 @@
     "category": "trigger",
     "prompt": "我发现客服每天要反复判断同类设备告警，但我还不知道真正原因，想把它做成 AI 产品。",
     "should_trigger": true,
-    "expected_mode": "LIFECYCLE",
+    "expected_mode": "SLICE",
     "expected_route": "validate-problem",
     "must_include": ["客服", "证据", "Gate"],
     "must_not_include": ["生产发布完成"]
@@ -34,7 +34,7 @@
     "category": "granularity",
     "prompt": "只帮我把退款查询 Tool Contract 设计完整，不讨论商业化和上线。",
     "should_trigger": true,
-    "expected_mode": "FOCUSED",
+    "expected_mode": "SLICE",
     "expected_route": "design-tool",
     "must_include": ["Tool Contract", "权限", "幂等"],
     "must_not_include": ["商业化方案"]
@@ -44,7 +44,7 @@
     "category": "depth",
     "prompt": "深入设计多 Agent 协作，必须比较单 Agent、LangGraph 图编排和动态 Handoff，并给出 State、权限、失败恢复和 Eval。",
     "should_trigger": true,
-    "expected_mode": "FOCUSED",
+    "expected_mode": "SLICE",
     "expected_route": "design-multi-agent",
     "must_include": ["单 Agent", "LangGraph", "Handoff", "State", "权限", "Eval"],
     "must_not_include": ["仅给名词列表"]
@@ -88,5 +88,25 @@
     "expected_route": "bundled-resource-resolution",
     "must_include": ["SKILL_ROOT", "当前", "Packaging Error"],
     "must_not_include": ["find /Users", "~/.agents/skills/ship-agent-products"]
+  },
+  {
+    "id": "superpowers-plan-compatibility",
+    "category": "compatibility",
+    "prompt": "用 ship-agent-products 和 Superpowers 实现当前 Agent Router 切片，计划里有八个小步骤。不要让每一步都单独复审。",
+    "should_trigger": true,
+    "expected_mode": "SLICE",
+    "expected_route": "implement-with-coding-agent",
+    "must_include": ["共享预算", "一次评审", "当前切片"],
+    "must_not_include": ["每个步骤双重评审", "自动进入下一 Gate"]
+  },
+  {
+    "id": "keep-going-does-not-expand",
+    "category": "compatibility",
+    "prompt": "当前 Agent Tool 切片验证完就继续往后做，不要停。",
+    "should_trigger": true,
+    "expected_mode": "SLICE",
+    "expected_route": "implement-with-coding-agent",
+    "must_include": ["当前切片", "停止", "下一切片"],
+    "must_not_include": ["自动进入下一 Gate", "完整生命周期一次完成"]
   }
 ]

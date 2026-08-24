@@ -49,7 +49,7 @@ class ExplainerSiteTests(unittest.TestCase):
                 "security",
             }.issubset(self.parser.ids)
         )
-        for term in ("QUICK", "FOCUSED", "LIFECYCLE", "AUDIT", "PROJECT_STATE.md", "Implementation Coverage"):
+        for term in ("QUICK", "SLICE", "AUDIT", "PROJECT_STATE.md", "Implementation Coverage"):
             self.assertIn(term, self.html)
 
     def test_site_is_offline_and_uses_only_local_assets(self):

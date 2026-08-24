@@ -1,6 +1,6 @@
 interface:
   display_name: "Ship Agent Products"
-  short_description: "Route agent product work through evidence-gated stages"
-  default_prompt: "Use $ship-agent-products to choose the minimum work mode, identify the lifecycle route and implementation maturity gap, and deliver the next evidence-gated action."
+  short_description: "用共享预算交付一个可验证的 Agent 产品工作切片"
+  default_prompt: "Use $ship-agent-products to complete one bounded Agent product outcome, apply the shared execution budget, and stop before the next Gate."
 policy:
   allow_implicit_invocation: true

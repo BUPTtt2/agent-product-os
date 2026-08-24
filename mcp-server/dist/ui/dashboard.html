@@ -21,6 +21,12 @@
     .rail-value { margin-top: 23px; font-weight: 650; overflow-wrap: anywhere; }
     .rail-detail { margin-top: 4px; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
     .body { display: grid; grid-template-columns: 1.05fr .95fr; gap: 18px; }
+    .budget-panel { margin: 0 0 18px; padding: 14px; border: 1px solid var(--line); }
+    .budget-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+    .budget-item { padding: 8px 12px; border-left: 1px solid var(--line); }
+    .budget-item:first-child { border-left: 0; }
+    .budget-name { color: var(--muted); font-size: 11px; }
+    .budget-value { margin-top: 4px; font: 650 13px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
     h2 { margin: 0 0 8px; color: var(--muted); font: 650 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
     ul { margin: 0; padding: 0; list-style: none; }
     li { padding: 7px 0 7px 15px; border-top: 1px solid var(--line); position: relative; overflow-wrap: anywhere; }
@@ -36,6 +42,8 @@
       header, .body { grid-template-columns: 1fr; display: grid; }
       .header-actions { justify-self: start; }
       .rail { grid-template-columns: 1fr; }
+      .budget-grid { grid-template-columns: 1fr 1fr; }
+      .budget-item:nth-child(3) { border-left: 0; }
       .rail section { min-height: 0; border-right: 0; border-bottom: 1px solid var(--line); }
       .rail section:last-child { border-bottom: 0; }
       .rail section:not(:last-child)::after { content: "↓"; right: 12px; top: auto; bottom: -10px; }
@@ -59,6 +67,15 @@
     <section><div class="rail-label" data-i18n="gateLabel">阶段门禁</div><div class="rail-value" data-field="gate">未知</div><div class="rail-detail" data-field="reviews">审查 0/0</div></section>
     <section><div class="rail-label" data-i18n="nextLabel">下一步</div><div class="rail-value" data-field="nextAction">记录一条已验证的效果回执</div><div class="rail-detail" data-i18n="shortestStep">最短的证据闭环步骤</div></section>
   </div>
+  <section class="budget-panel" aria-label="执行预算">
+    <h2 data-i18n="budgetTitle">执行预算</h2>
+    <div class="budget-grid">
+      <div class="budget-item"><div class="budget-name" data-i18n="elapsedLabel">耗时</div><div class="budget-value" data-field="elapsed">—</div></div>
+      <div class="budget-item"><div class="budget-name" data-i18n="subagentsLabel">子 Agent</div><div class="budget-value" data-field="subagents">—</div></div>
+      <div class="budget-item"><div class="budget-name" data-i18n="repairsLabel">修复轮次</div><div class="budget-value" data-field="repairs">—</div></div>
+      <div class="budget-item"><div class="budget-name" data-i18n="stopReasonLabel">停止原因</div><div class="budget-value" data-field="stopReason">—</div></div>
+    </div>
+  </section>
   <div class="body">
     <section><h2 data-i18n="decisionsTitle">被 Skill 改变的决策</h2><ul data-list="decisions"><li class="empty">暂无可归因的决策变化</li></ul></section>
     <section><h2 data-i18n="evidenceTitle">证据与产物</h2><ul data-list="evidence"><li class="empty">暂无可定位证据</li></ul><div class="blockers"><h2 data-i18n="blockersTitle">阻塞项</h2><ul data-list="blockers"><li class="empty">暂无已记录阻塞项</li></ul></div></section>
@@ -74,19 +91,21 @@
           subtitle: "效果证据，不是活动统计", localeLabel: "界面语言", chainLabel: "Skill 效果证据链",
           activationLabel: "使用情况", decisionLabel: "决策", gateLabel: "阶段门禁", nextLabel: "下一步", shortestStep: "最短的证据闭环步骤",
           decisionsTitle: "被 Skill 改变的决策", evidenceTitle: "证据与产物", blockersTitle: "阻塞项",
+          budgetTitle: "执行预算", elapsedLabel: "耗时", subagentsLabel: "子 Agent", repairsLabel: "修复轮次", stopReasonLabel: "停止原因",
           direct: "直接使用", inferred: "间接影响", notObserved: "未观察到", noReceipt: "暂无效果回执",
           unknownRoute: "未知路由", unknownMode: "未知模式", unknown: "未知", reviews: "审查", recordReceipt: "记录一条已验证的效果回执",
           noDecisions: "暂无可归因的决策变化", noEvidence: "暂无可定位证据", noBlockers: "暂无已记录阻塞项",
-          noEffect: "尚未观察到效果回执；这不等于 Skill 没有效果。"
+          noEffect: "尚未观察到效果回执；这不等于 Skill 没有效果。", legacyBudget: "旧版回执未记录"
         },
         en: {
           subtitle: "Effect evidence, not activity telemetry", localeLabel: "Interface language", chainLabel: "Skill effect evidence chain",
           activationLabel: "Activation", decisionLabel: "Decision", gateLabel: "Gate", nextLabel: "Next action", shortestStep: "Shortest evidence-backed step",
           decisionsTitle: "Decisions changed", evidenceTitle: "Evidence and artifacts", blockersTitle: "Blockers",
+          budgetTitle: "Execution budget", elapsedLabel: "Elapsed", subagentsLabel: "Subagents", repairsLabel: "Repair rounds", stopReasonLabel: "Stop reason",
           direct: "Directly observed", inferred: "Method influence", notObserved: "Not observed", noReceipt: "No receipt",
           unknownRoute: "Unknown route", unknownMode: "Unknown mode", unknown: "Unknown", reviews: "Reviews", recordReceipt: "Record a verified Effect Receipt",
           noDecisions: "No attributed decision changes", noEvidence: "No locatable evidence", noBlockers: "No recorded blockers",
-          noEffect: "No Effect Receipt was observed. This is not evidence of zero effect."
+          noEffect: "No Effect Receipt was observed. This is not evidence of zero effect.", legacyBudget: "Not recorded by legacy receipt"
         }
       };
       let payload = null;
@@ -120,6 +139,11 @@
         text('[data-field="mode"]', receipt?.mode ?? t("unknownMode"));
         text('[data-field="gate"]', receipt ? `${receipt.gateBefore} → ${receipt.gateAfter}` : t("unknown"));
         text('[data-field="reviews"]', `${t("reviews")} ${receipt?.reviewsUsed ?? 0}/${receipt?.reviewBudget ?? 0}`);
+        const budget = receipt?.executionBudget;
+        text('[data-field="elapsed"]', budget ? `${budget.elapsedMinutes} / ${budget.softLimitMinutes} / ${budget.hardLimitMinutes} min` : t("legacyBudget"));
+        text('[data-field="subagents"]', budget ? `${budget.subagentsUsed} / ${budget.subagentBudget}` : "—");
+        text('[data-field="repairs"]', budget ? `${budget.repairRoundsUsed} / ${budget.repairBudget}` : "—");
+        text('[data-field="stopReason"]', budget?.stopReason ?? "—");
         text('[data-field="nextAction"]', receipt?.nextAction ?? t("recordReceipt"));
         fill("decisions", receipt?.decisionsChanged, t("noDecisions"));
         fill("evidence", receipt ? [...receipt.artifacts, ...receipt.evidence] : [], t("noEvidence"));

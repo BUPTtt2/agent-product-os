@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "modes": {
+    "QUICK": {"softLimitMinutes": 0, "hardLimitMinutes": 0, "implementationUnits": 0, "subagents": 0, "reviews": 0, "repairRounds": 0, "scopeChanges": 0},
+    "SLICE": {"softLimitMinutes": 45, "hardLimitMinutes": 90, "implementationUnits": 1, "subagents": 2, "reviews": 1, "repairRounds": 1, "scopeChanges": 0},
+    "AUDIT": {"softLimitMinutes": 30, "hardLimitMinutes": 60, "implementationUnits": 1, "subagents": 1, "reviews": 1, "repairRounds": 1, "scopeChanges": 0}
+  }
+}

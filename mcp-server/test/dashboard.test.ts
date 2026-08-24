@@ -26,3 +26,12 @@ test("dashboard defaults to Chinese and offers a persisted English option", asyn
   assert.match(html, /agent-product-os-locale/);
   assert.match(html, /document\.documentElement\.lang/);
 });
+
+test("dashboard exposes bounded execution evidence", async () => {
+  const html = await readFile(dashboardPath, "utf8");
+
+  for (const label of ["执行预算", "耗时", "子 Agent", "修复轮次", "停止原因"])
+    assert.match(html, new RegExp(label));
+  for (const field of ["elapsed", "subagents", "repairs", "stopReason"])
+    assert.match(html, new RegExp(`data-field="${field}"`));
+});

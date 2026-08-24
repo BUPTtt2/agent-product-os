@@ -2,7 +2,8 @@
 
 ## Work Mode
 
-- Mode：QUICK / FOCUSED / LIFECYCLE / AUDIT
+- Mode：QUICK / SLICE / AUDIT
+- 共享执行预算：耗时 / 实现单元 / 子 Agent / 审查 / 修复 / 范围变化
 - 范围理由：
 - 深度要求：默认 / 深入
 

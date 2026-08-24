@@ -83,18 +83,24 @@ function failure(error: unknown) {
 function receiptText(receipt: EffectReceipt | null): string {
   if (!receipt)
     return "尚未观察到该项目的 Skill 效果回执；这不等于 Skill 没有效果。";
+  const budget = receipt.schemaVersion === "1.1" ? receipt.executionBudget : null;
   return [
     `使用情况：${receipt.activation}`,
     `模式 / 路由：${receipt.mode} / ${receipt.route}`,
     `阶段门禁：${receipt.gateBefore} → ${receipt.gateAfter}`,
     `审查：${receipt.reviewsUsed}/${receipt.reviewBudget}`,
+    ...(budget ? [
+      `执行预算：${budget.elapsedMinutes}/${budget.softLimitMinutes}/${budget.hardLimitMinutes} 分钟`,
+      `子 Agent：${budget.subagentsUsed}/${budget.subagentBudget}；修复：${budget.repairRoundsUsed}/${budget.repairBudget}`,
+      `停止原因：${budget.stopReason}`,
+    ] : []),
     `下一步：${receipt.nextAction}`,
   ].join("\n");
 }
 
 export async function createAgentProductServer(): Promise<McpServer> {
   const server = new McpServer(
-    { name: "agent-product-os-mcp-server", version: "0.5.0" },
+    { name: "agent-product-os-mcp-server", version: "0.6.0" },
     { capabilities: { tools: {}, resources: {} } },
   );
 

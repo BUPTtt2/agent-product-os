@@ -2,94 +2,91 @@
 
 ## Trigger Contract
 
-The Skill may activate implicitly when the request matches its description. Explicit `$ship-agent-products` invocation is the reliable override when the user wants this exact method. Do not claim that one invocation permanently attaches the Skill to every later message.
+Implicit activation is appropriate only when a concrete Agent product needs its next product decision, delivery slice, evidence Gate, resumption, or audit. Explicit `$ship-agent-products` invocation is the reliable override.
 
-If a later request is unrelated to Agent product work, do ordinary work without forcing this lifecycle. If the request advances the same Agent product, recover its authority and continue the relevant Route even when the user does not repeat the whole background.
+Do ordinary work without this Skill for generic Agent education, résumé or presentation writing, ordinary CRUD, visual-only demos, isolated known bugs, and documentation that does not change an Agent product decision. A pinned project re-evaluates applicability on every request; pinning preserves project continuity, not permanent execution control.
 
 ## Work Mode Decision
 
 | Signal | Mode |
 |---|---|
-| Generic definition or one bounded local decision | `QUICK` |
-| One named Route, Contract, architecture decision, or Eval | `FOCUSED` |
-| A pain point intended to become a continuing product | `LIFECYCLE` |
-| Existing-project resumption, handoff, failure, or release claim | `AUDIT` |
+| One bounded answer or decision with no project mutation | `QUICK` |
+| One accepted vertical slice, Contract, design decision, implementation, or Eval | `SLICE` |
+| Existing-project resumption, evidence dispute, release claim, observed failure, or risky action | `AUDIT` |
 
-Any requested production write, external message, deletion, payment, permission change, device control, or other irreversible action uses `AUDIT` even when the prompt is only one sentence. The response may remain concise, but authority, blast radius, auditability, rollback, and human approval must be checked before action.
+Lifecycle is project state, not a work mode. A product can span discovery through operations across many tasks while the current turn remains one `SLICE` or `AUDIT`.
 
-Mode controls breadth and persistence, not expertise. A `QUICK` answer can still contain a precise decision. A `FOCUSED` Agent or Multi-Agent design should be technically deep. `LIFECYCLE` does not mean completing every stage in one turn; it means maintaining continuity while advancing the earliest unresolved Gate.
+Any production write, external message, deletion, payment, permission change, device control, real-data write, or other irreversible action uses `AUDIT`. Authority, blast radius, auditability, rollback, and human approval remain required.
 
 ## Scope Budget
 
-- `QUICK`: no Project State, no lifecycle inventory, zero or one primary reference, no unrelated artifacts.
-- `FOCUSED`: one primary Route, one artifact, its evidence policy, and at most one prerequisite Route when current evidence proves it is blocking.
-- `LIFECYCLE`: read Project State, select one current Route, update the authoritative artifact and state; do not execute later stages speculatively.
-- `AUDIT`: begin read-only, compare claims with source/integration/runtime/user evidence, then continue only the smallest authorized delivery action.
+- `QUICK`: no Project State creation, lifecycle inventory, implementation, subagent, review, or Effect Receipt.
+- `SLICE`: one Route, one externally observable outcome, one implementation unit, one stage artifact, and no later Gate.
+- `AUDIT`: one evidence question; begin read-only and perform at most one smallest authorized repair for the current failed criterion.
 
-When the request names explicit non-goals, enforce them as a scope boundary. Do not add commercial, release, architecture, or implementation work to a bounded decision unless it is a proven prerequisite.
+Depth and breadth are independent. “深入” expands terminology, alternatives, contracts, failure behavior, evidence, and Eval inside the current Route. It does not add another lifecycle stage.
+
+## Time and Execution Budget
+
+The canonical limits live in `assets/EXECUTION_BUDGET.json`:
+
+- `QUICK`: answer directly; no execution loop.
+- `SLICE`: 45-minute soft limit, 90-minute hard limit, one implementation unit, at most two authorized subagents, one review, and one repair round.
+- `AUDIT`: 30-minute soft limit, 60-minute hard limit, one implementation unit, at most one authorized subagent, one review, and one repair round.
+
+Before spawning a subagent, starting review, starting repair, or crossing into another Route or Gate, run:
+
+```bash
+python "$SKILL_ROOT/scripts/check_execution_budget.py" \
+  --mode SLICE --elapsed-minutes 30 --implementation-units 1 \
+  --subagents 0 --reviews 0 --repair-rounds 0 --scope-changes 0
+```
+
+- `CONTINUE`: remain inside the current outcome.
+- `STOP_AFTER_ATOMIC_ACTION`: finish the current safe file write or test, persist evidence and handoff, then end.
+- `STOP_NOW`: stop new mutation, preserve recoverable state, and report the boundary.
+
+“继续”“不要停” means continue without needless confirmation inside the approved outcome. It does not authorize another implementation unit, Route, Gate, review loop, or irreversible action.
 
 ## Review Budget
 
-Treat review as a bounded verification action, not as an always-on loop:
+Treat review as a bounded decision, not an always-on loop:
 
-- `QUICK`: 0 reviews. Recheck only after a new failure or a newly discovered irreversible risk.
-- `FOCUSED`: at most 1 targeted review of the changed Contract or implementation boundary.
-- `LIFECYCLE`: 1 review at the current Gate. Do not review deferred lifecycle stages.
-- `AUDIT`: 1 evidence review; add at most 1 targeted implementation review only when this turn changes code.
+- `QUICK`: 0 reviews.
+- `SLICE`: at most 1 targeted review of the current acceptance boundary.
+- `AUDIT`: at most 1 review selected by the observed risk.
 
-Do not repeat a passed review against unchanged evidence. Re-review only after a failed check, material Contract change, new conflicting evidence, or a changed high-risk boundary. Standards and Spec axes are alternatives selected by the observed risk, not a mandatory pair. Add a security review only when the task changes permissions, credentials, untrusted input, sensitive data, external writes, production boundaries, or irreversible actions.
+Do not repeat a passed review against unchanged evidence. A failed current criterion may use one repair round; re-run only the focused check that failed plus the relevant existing full suite. A second review is not created by plan tasks, components, subagents, Standards/Spec axes, or a reviewer discovering ordinary hardening opportunities.
 
-Record the selected review budget and reviews used in the Effect Receipt when one is produced. Reaching the budget ends review unless a repeat condition above is present; it does not weaken the current Gate criteria.
+Security review is selected only for changed permissions, credentials, untrusted input, sensitive data, external writes, production boundaries, or irreversible actions. Ordinary robustness and scale findings outside the current failure go to the next slice or backlog.
 
-## Depth Contract
+## Compatibility With Other Process Skills
 
-When the user asks for detailed, professional, deep, comprehensive, architectural, Agent, Tool, Memory, State, Multi-Agent, framework, failure-recovery, security, or Eval analysis, expand within the current Route:
-
-1. Define the decision and vocabulary precisely.
-2. Compare realistic alternatives and the simpler baseline.
-3. Specify object, input/output, State, authority, lifecycle, and termination where applicable.
-4. Expose failure modes, degraded behavior, observability, and recovery.
-5. Define evidence, Eval, and falsification criteria.
-6. Separate current decision from deferred lifecycle work.
-
-A list of terms is not a deep artifact. Depth ends in a decision, Contract, topology, testable hypothesis, or Gate criteria.
+Read [superpowers-compatibility.md](superpowers-compatibility.md) when another process Skill is active. Agent Product OS owns the outcome and shared budget; downstream Skills supply methods inside it.
 
 ## Conversation and Project Continuity
 
 ### Same conversation
 
-Use earlier confirmed decisions while they remain in context, but re-evaluate Skill applicability for each request. Do not force the Skill onto unrelated work.
+Reuse confirmed decisions while they remain current. End the task when the selected outcome is complete, the budget stops, or the next action belongs to another Gate.
 
 ### New conversation in the same project
 
 1. Read `AGENTS.md` and `PROJECT_STATE.md` when present.
-2. Recheck volatile Git, runtime, data, test, deployment, and external-system facts.
-3. Resume from the earliest Capability below target maturity.
+2. Recheck volatile Git, runtime, data, test, deployment, and external-system facts relevant to the requested outcome.
+3. Select one current Route and one outcome.
 4. Do not reconstruct project truth from chat memory alone.
 
 ### Project Pin
 
-When the user says this project should always use the Skill for Agent product work, run:
+When the user explicitly wants this method available for Agent product work in the project, run:
 
 ```bash
 python "$SKILL_ROOT/scripts/init_agent_product_project.py" --pin -- "/absolute/project-root"
 ```
 
-The script creates `PROJECT_STATE.md` when missing and manages one bounded block in `AGENTS.md`. It preserves existing rules and is idempotent. Without `--pin`, it initializes state only. It rejects symbolic links, non-regular target files, and protected project roots; do not bypass those failures with manual writes.
-
-### Different project or projectless chat
-
-Do not carry another project's decisions, maturity, evidence, or confidential facts. Start a new Project State only after the user establishes a continuing product project.
+The managed `AGENTS.md` block is idempotent and preserves unrelated rules. It routes only applicable Agent product work; it does not attach the Skill to every future request.
 
 ## Handoff Minimum
 
-For a new conversation, the durable state must identify:
-
-- target user, pain, outcome, and delivery level;
-- current Route and Gate;
-- Capability maturity and locatable evidence;
-- decisions and explicit non-goals;
-- risks, permissions, and real-data boundary;
-- next Codex delivery action, external responsibility, and shortest recheck.
-
-The Skill provides the method; the project files provide the memory; current tools provide the live facts.
+Record the selected outcome, current Route and Gate, current evidence, budget consumed, unfinished boundary, and exactly one next slice. A fresh task resumes from project authority rather than carrying a long conversation indefinitely.

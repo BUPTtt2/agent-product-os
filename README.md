@@ -14,9 +14,9 @@ flowchart LR
     D --> E[产出一个决策或工程产物]
     E --> F[核对代码 运行 Eval 用户结果]
     F --> G{Gate}
-    G -->|证据不足| C
-    G -->|满足条件| H[进入下一 Route]
-    H --> I[生产学习与故障回流]
+    G -->|证据不足| H[记录边界与下一切片]
+    G -->|满足条件| H
+    H --> I[结束当前任务]
 ```
 
 它不是固定地把每个项目从头做一遍。它会先判断当前真正缺的是需求证据、能力边界、Agent Contract、实现、集成、Eval、用户验收还是生产证据，然后只推进最早的缺口。
@@ -25,22 +25,21 @@ flowchart LR
 
 如果你希望 Codex 自动识别阶段、检查真实实现成熟度、选择最少参考、判断 Gate 并维护项目状态，可安装仓库内的 [`ship-agent-products`](skills/ship-agent-products/SKILL.md) Router Skill。它是执行入口；本知识库仍是详细方法的权威来源。
 
-仓库根目录同时提供 `agent-product-os` Codex Plugin Beta。Beta 已包含四档工作模式、Implementation Maturity、项目连续性、Deterministic/Live Skill Eval、本地 Effect Receipt、MCP 数据层和对话内效果面板。它不读取全局任务历史，不包含认证、云同步或外部业务写权限。公开 Universal Plugin Directory 提交仍需第三方安装反馈和发布审查。
+仓库根目录同时提供 `agent-product-os` Codex Plugin Beta。v0.6 包含三档工作模式、共享执行预算、Superpowers 兼容契约、Implementation Maturity、项目连续性、Deterministic/Live Skill Eval、本地 Effect Receipt、MCP 数据层和对话内效果面板。它不读取全局任务历史，不包含认证、云同步或外部业务写权限。
 
 Skill 不会把每个问题都扩展成完整生命周期：
 
 | Mode | 用途 |
 |---|---|
 | `QUICK` | 一个局部决定或普通问答，不创建项目文档 |
-| `FOCUSED` | 深入完成一个 Agent 产品 Route 或 Contract |
-| `LIFECYCLE` | 从痛点开始并跨需求、设计、实现、Eval、上线持续推进 |
+| `SLICE` | 深入完成一个 Route 内的可验证交付切片 |
 | `AUDIT` | 接手、恢复、上线或故障场景，先核对真实证据 |
 
-默认审查预算随 Mode 缩放：`QUICK` 不审，`FOCUSED` 最多一次定向审查，`LIFECYCLE` 在当前 Gate 审一次，`AUDIT` 先做一次证据审查；只有代码实际改变时才增加一次定向实现审查。已通过且证据未变化时不会重复审查。
+生命周期现在是项目状态，不再是一次任务的执行模式。`SLICE` 默认 45 分钟软停止、90 分钟硬停止；`AUDIT` 为 30/60 分钟。计划、TDD、子 Agent 和代码评审共享同一预算：最多一个实现单元、一次评审和一次修复，不会因为计划拆成八步就产生八轮复审。
 
 ## 查看 Skill 实际产生的效果
 
-插件将可归因的项目工作记录为 `.agent-product-os/receipts/*.json`。记录只说明 Skill 是否被直接使用、选择了什么 Route 和 Gate、改变了哪些决策、使用了多少审查预算以及下一步是什么，不把测试数量或代码行数换算成虚假的效果分数。
+插件将可归因的项目工作记录为 `.agent-product-os/receipts/*.json`。v1.1 回执同时记录耗时、实现单元、子 Agent、审查、修复、范围变化和停止原因；面板只展示这些证据，不负责继续任务。
 
 在 Codex 中可以直接说：
 
@@ -61,8 +60,8 @@ npx skills add BUPTtt2/agent-product-os -g -y --copy -a codex -s ship-agent-prod
 安装后在新任务中显式调用：
 
 ```text
-使用 $ship-agent-products。先识别目标交付级别、当前生命周期阶段和实现成熟度差距，
-只加载必要知识，生成本阶段产物，并给出下一项交付动作和下一 Gate。
+使用 $ship-agent-products。选择一个当前结果和一个 Route，在共享执行预算内完成可验证切片，
+记录停止原因和下一切片，但不要在同一任务进入下一 Gate。
 ```
 
 Codex 也可以根据 Skill description 隐式调用，但显式 `$ship-agent-products` 最可靠。一次调用不会永久绑定后续所有消息；长期项目使用 `PROJECT_STATE.md` 保存事实，并在用户明确要求时用 Project Pin 写入项目 `AGENTS.md`：

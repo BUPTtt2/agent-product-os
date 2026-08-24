@@ -36,13 +36,13 @@ Do not copy generic knowledge into project state. Link to the applicable method 
 
 End every project turn with these slots in order:
 
-1. **Work Mode 与 Route**: `QUICK`, `FOCUSED`, `LIFECYCLE`, or `AUDIT`, plus the selected Route and scope reason.
+1. **Work Mode 与 Route**: `QUICK`, `SLICE`, or `AUDIT`, plus the selected Route, one current outcome, shared execution budget, and scope reason.
 2. **本轮实际产出**: only changes and outcomes supported by current evidence.
 3. **当前目标完成度**: target delivery level, earliest maturity gap, Route, and Gate state.
 4. **当前真实阻塞**: blockers that change safety or the next decision; say `无` when none.
 5. **最短复核方式**: the smallest commands or user path that rechecks this turn's claims.
 6. **下一项交付动作**: the next concrete artifact, implementation, integration, runtime, user, or production action Codex can perform.
 7. **用户或外部责任动作**: the exact decision, permission, credential, environment, or human judgment required from someone else; say `无` when Codex can continue independently.
-8. **下一 Gate**: entry criteria and the evidence that will decide it.
+8. **停止与下一切片**: budget consumed, stop reason, one next slice, and its Gate entry evidence; do not execute it in the same turn.
 
 Do not replace the next delivery action with verification commands or a blocker list. When Gate is `BLOCKED`, continue safe work within current authority and stop only if the next delivery action itself requires new authority, a user decision, or an external state change.

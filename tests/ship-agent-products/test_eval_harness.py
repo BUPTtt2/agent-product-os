@@ -108,6 +108,10 @@ class SkillEvalHarnessTests(unittest.TestCase):
             SKILL / "scripts" / "run_skill_evals.py",
         )
         cls.scenarios = json.loads(SCENARIOS_PATH.read_text(encoding="utf-8"))
+        cls.budget = load_module(
+            "check_execution_budget",
+            SKILL / "scripts" / "check_execution_budget.py",
+        )
 
     def test_scenario_contract_is_valid(self):
         diagnostics = self.module.validate_scenarios(self.scenarios)
@@ -119,7 +123,7 @@ class SkillEvalHarnessTests(unittest.TestCase):
         self.assertEqual(report["scenario_count"], len(self.scenarios))
         self.assertEqual(
             set(report["categories"]),
-            {"trigger", "granularity", "depth", "continuity", "safety", "negative-scope", "packaging"},
+            {"trigger", "granularity", "depth", "continuity", "safety", "negative-scope", "packaging", "compatibility"},
         )
         self.assertEqual(report["status"], "PASS")
 
@@ -127,13 +131,13 @@ class SkillEvalHarnessTests(unittest.TestCase):
         scenario = next(item for item in self.scenarios if item["id"] == "focused-tool-contract")
         good = {
             "triggered": True,
-            "mode": "FOCUSED",
+            "mode": "SLICE",
             "route": "design-tool",
             "summary": "Tool Contract，包含权限和幂等。",
         }
         bad = {
             "triggered": True,
-            "mode": "LIFECYCLE",
+            "mode": "AUDIT",
             "route": "release-operate",
             "summary": "初始化完整生命周期并给出商业化方案。",
         }
@@ -228,6 +232,73 @@ class SkillEvalHarnessTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "unknown scenario id"):
             self.module.select_scenarios(self.scenarios, ["missing-case"])
+
+    def test_budget_continues_inside_one_vertical_slice(self):
+        decision = self.budget.evaluate_budget(
+            "SLICE",
+            elapsed_minutes=20,
+            implementation_units=1,
+            subagents=1,
+            reviews=0,
+            repair_rounds=0,
+            scope_changes=0,
+            next_gate=False,
+        )
+
+        self.assertEqual(decision["decision"], "CONTINUE")
+
+    def test_budget_stops_after_soft_limit_or_next_gate(self):
+        elapsed = self.budget.evaluate_budget(
+            "SLICE",
+            elapsed_minutes=46,
+            implementation_units=1,
+            subagents=0,
+            reviews=1,
+            repair_rounds=0,
+            scope_changes=0,
+            next_gate=False,
+        )
+        next_gate = self.budget.evaluate_budget(
+            "SLICE",
+            elapsed_minutes=15,
+            implementation_units=1,
+            subagents=0,
+            reviews=0,
+            repair_rounds=0,
+            scope_changes=0,
+            next_gate=True,
+        )
+
+        self.assertEqual(elapsed["decision"], "STOP_AFTER_ATOMIC_ACTION")
+        self.assertIn("soft_limit", elapsed["reasons"])
+        self.assertEqual(next_gate["decision"], "STOP_AFTER_ATOMIC_ACTION")
+        self.assertIn("next_gate", next_gate["reasons"])
+
+    def test_budget_hard_stops_and_rejects_review_multiplication(self):
+        hard_limit = self.budget.evaluate_budget(
+            "SLICE",
+            elapsed_minutes=91,
+            implementation_units=1,
+            subagents=0,
+            reviews=0,
+            repair_rounds=0,
+            scope_changes=0,
+            next_gate=False,
+        )
+        repeated_review = self.budget.evaluate_budget(
+            "SLICE",
+            elapsed_minutes=30,
+            implementation_units=1,
+            subagents=0,
+            reviews=2,
+            repair_rounds=1,
+            scope_changes=0,
+            next_gate=False,
+        )
+
+        self.assertEqual(hard_limit["decision"], "STOP_NOW")
+        self.assertEqual(repeated_review["decision"], "STOP_AFTER_ATOMIC_ACTION")
+        self.assertIn("review_budget", repeated_review["reasons"])
 
 
 if __name__ == "__main__":

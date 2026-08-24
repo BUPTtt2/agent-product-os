@@ -12,18 +12,30 @@ import {
 } from "../src/effect-receipt.js";
 
 const validReceipt = {
-  schemaVersion: "1.0",
+  schemaVersion: "1.1",
   receiptId: "01a-effect-direct",
   recordedAt: "2026-08-20T08:00:00.000Z",
   projectRoot: "/tmp/agent-product-project",
-  skillVersion: "0.5.0",
+  skillVersion: "0.6.0",
   activation: "DIRECT",
-  mode: "FOCUSED",
+  mode: "SLICE",
   route: "design-agent",
   gateBefore: "BLOCKED",
   gateAfter: "CONDITIONAL",
   reviewBudget: 1,
   reviewsUsed: 1,
+  executionBudget: {
+    elapsedMinutes: 42,
+    softLimitMinutes: 45,
+    hardLimitMinutes: 90,
+    implementationUnits: 1,
+    subagentBudget: 2,
+    subagentsUsed: 1,
+    repairBudget: 1,
+    repairRoundsUsed: 0,
+    scopeChanges: 0,
+    stopReason: "COMPLETED",
+  },
   decisionsChanged: ["收窄 Agent Tool 权限"],
   artifacts: ["docs/agent-contract.md"],
   evidence: ["tests/agent-contract.test.ts"],
@@ -64,4 +76,37 @@ test("reviews used cannot exceed the selected review budget", () => {
     () => EffectReceiptSchema.parse({ ...validReceipt, reviewBudget: 0, reviewsUsed: 1 }),
     /reviewsUsed/,
   );
+});
+
+test("v0.6 receipt rejects multiplied reviews, repairs, and implementation units", () => {
+  assert.throws(
+    () => EffectReceiptSchema.parse({ ...validReceipt, reviewBudget: 2, reviewsUsed: 2 }),
+    /reviewBudget|reviewsUsed/,
+  );
+  assert.throws(
+    () => EffectReceiptSchema.parse({
+      ...validReceipt,
+      executionBudget: { ...validReceipt.executionBudget, repairRoundsUsed: 2 },
+    }),
+    /repairRoundsUsed/,
+  );
+  assert.throws(
+    () => EffectReceiptSchema.parse({
+      ...validReceipt,
+      executionBudget: { ...validReceipt.executionBudget, implementationUnits: 2 },
+    }),
+    /implementationUnits/,
+  );
+});
+
+test("legacy v1.0 receipts remain readable", () => {
+  const { executionBudget: _executionBudget, ...common } = validReceipt;
+  const legacy = {
+    ...common,
+    schemaVersion: "1.0",
+    skillVersion: "0.5.0",
+    mode: "FOCUSED",
+  };
+
+  assert.equal(EffectReceiptSchema.parse(legacy).schemaVersion, "1.0");
 });

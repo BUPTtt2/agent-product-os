@@ -5,27 +5,42 @@ import { z } from "zod/v4";
 
 import { resolveProjectRoot, resolveReceiptDirectory, resolveReceiptPath } from "./project-boundary.js";
 
-const workModes = ["QUICK", "FOCUSED", "LIFECYCLE", "AUDIT"] as const;
+const legacyWorkModes = ["QUICK", "FOCUSED", "LIFECYCLE", "AUDIT"] as const;
+const workModes = ["QUICK", "SLICE", "AUDIT"] as const;
 const activations = ["DIRECT", "INFERRED", "NOT_OBSERVED"] as const;
+const stopReasons = [
+  "ACTIVE",
+  "COMPLETED",
+  "SOFT_LIMIT",
+  "HARD_LIMIT",
+  "BUDGET_EXHAUSTED",
+  "NEXT_GATE",
+  "BLOCKED",
+  "USER_STOP",
+] as const;
 
-export const EffectReceiptSchema = z.object({
-  schemaVersion: z.literal("1.0"),
+const commonReceiptFields = {
   receiptId: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/),
   recordedAt: z.iso.datetime({ offset: true }),
   projectRoot: z.string().min(1),
   skillVersion: z.string().min(1).max(128),
   activation: z.enum(activations),
-  mode: z.enum(workModes),
   route: z.string().min(1).max(128),
   gateBefore: z.string().min(1).max(128),
   gateAfter: z.string().min(1).max(128),
-  reviewBudget: z.number().int().min(0).max(2),
-  reviewsUsed: z.number().int().min(0).max(2),
   decisionsChanged: z.array(z.string().min(1).max(500)).max(50),
   artifacts: z.array(z.string().min(1).max(1000)).max(100),
   evidence: z.array(z.string().min(1).max(1000)).max(100),
   blockers: z.array(z.string().min(1).max(500)).max(50),
   nextAction: z.string().min(1).max(1000),
+} as const;
+
+const LegacyEffectReceiptSchema = z.object({
+  schemaVersion: z.literal("1.0"),
+  ...commonReceiptFields,
+  mode: z.enum(legacyWorkModes),
+  reviewBudget: z.number().int().min(0).max(2),
+  reviewsUsed: z.number().int().min(0).max(2),
 }).strict().superRefine((receipt, context) => {
   if (receipt.reviewsUsed > receipt.reviewBudget) {
     context.addIssue({
@@ -35,6 +50,55 @@ export const EffectReceiptSchema = z.object({
     });
   }
 });
+
+const ExecutionBudgetSchema = z.object({
+  elapsedMinutes: z.number().int().min(0),
+  softLimitMinutes: z.number().int().min(0).max(180),
+  hardLimitMinutes: z.number().int().min(0).max(240),
+  implementationUnits: z.number().int().min(0).max(1),
+  subagentBudget: z.number().int().min(0).max(2),
+  subagentsUsed: z.number().int().min(0).max(2),
+  repairBudget: z.number().int().min(0).max(1),
+  repairRoundsUsed: z.number().int().min(0).max(1),
+  scopeChanges: z.literal(0),
+  stopReason: z.enum(stopReasons),
+}).strict().superRefine((budget, context) => {
+  if (budget.hardLimitMinutes < budget.softLimitMinutes) {
+    context.addIssue({ code: "custom", path: ["hardLimitMinutes"], message: "hardLimitMinutes 不能小于 softLimitMinutes" });
+  }
+  if (budget.subagentsUsed > budget.subagentBudget) {
+    context.addIssue({ code: "custom", path: ["subagentsUsed"], message: "subagentsUsed 不能超过 subagentBudget" });
+  }
+  if (budget.repairRoundsUsed > budget.repairBudget) {
+    context.addIssue({ code: "custom", path: ["repairRoundsUsed"], message: "repairRoundsUsed 不能超过 repairBudget" });
+  }
+  if (budget.hardLimitMinutes > 0 && budget.elapsedMinutes >= budget.hardLimitMinutes && budget.stopReason === "ACTIVE") {
+    context.addIssue({ code: "custom", path: ["stopReason"], message: "达到硬时限后不能继续标记 ACTIVE" });
+  }
+});
+
+const BoundedEffectReceiptSchema = z.object({
+  schemaVersion: z.literal("1.1"),
+  ...commonReceiptFields,
+  mode: z.enum(workModes),
+  reviewBudget: z.number().int().min(0).max(1),
+  reviewsUsed: z.number().int().min(0).max(1),
+  executionBudget: ExecutionBudgetSchema,
+}).strict().superRefine((receipt, context) => {
+  if (receipt.reviewsUsed > receipt.reviewBudget) {
+    context.addIssue({ code: "custom", path: ["reviewsUsed"], message: "reviewsUsed 不能超过 reviewBudget" });
+  }
+  if (receipt.mode === "QUICK" && (
+    receipt.reviewBudget !== 0
+    || receipt.executionBudget.implementationUnits !== 0
+    || receipt.executionBudget.subagentBudget !== 0
+    || receipt.executionBudget.repairBudget !== 0
+  )) {
+    context.addIssue({ code: "custom", path: ["mode"], message: "QUICK 模式不能分配执行、子 Agent、审查或修复预算" });
+  }
+});
+
+export const EffectReceiptSchema = z.union([BoundedEffectReceiptSchema, LegacyEffectReceiptSchema]);
 
 export type EffectReceipt = z.infer<typeof EffectReceiptSchema>;
 
